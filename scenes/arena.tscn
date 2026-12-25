@@ -1,0 +1,239 @@
+[gd_scene load_steps=21 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/stage_floor.gdshader" id="1_floor_shader"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_dusk"]
+sky_top_color = Color(0.04, 0.035, 0.08, 1)
+sky_horizon_color = Color(0.42, 0.16, 0.11, 1)
+ground_bottom_color = Color(0.025, 0.02, 0.03, 1)
+ground_horizon_color = Color(0.18, 0.08, 0.07, 1)
+sun_angle_max = 16.0
+sun_curve = 0.22
+
+[sub_resource type="Sky" id="Sky_dusk"]
+sky_material = SubResource("ProceduralSkyMaterial_dusk")
+
+[sub_resource type="Environment" id="Environment_arena"]
+background_mode = 2
+sky = SubResource("Sky_dusk")
+ambient_light_source = 3
+ambient_light_energy = 0.62
+tonemap_mode = 1
+glow_enabled = false
+ssao_enabled = false
+ssr_enabled = false
+fog_enabled = true
+fog_light_color = Color(0.2, 0.095, 0.085, 1)
+fog_density = 0.026
+fog_sky_affect = 0.35
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_floor"]
+render_priority = 0
+shader = ExtResource("1_floor_shader")
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_floor"]
+material = SubResource("ShaderMaterial_floor")
+size = Vector2(24, 12)
+subdivide_width = 1
+subdivide_depth = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_stone_dark"]
+albedo_color = Color(0.09, 0.085, 0.105, 1)
+metallic = 0.15
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_stone_trim"]
+albedo_color = Color(0.15, 0.125, 0.13, 1)
+metallic = 0.22
+roughness = 0.56
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_roof_dark"]
+albedo_color = Color(0.13, 0.065, 0.06, 1)
+metallic = 0.18
+roughness = 0.62
+
+[sub_resource type="BoxMesh" id="BoxMesh_curb"]
+material = SubResource("StandardMaterial3D_stone_trim")
+size = Vector3(24, 0.36, 0.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_side_wall"]
+material = SubResource("StandardMaterial3D_stone_dark")
+size = Vector3(7.2, 3.6, 0.7)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_pillar"]
+material = SubResource("StandardMaterial3D_stone_trim")
+top_radius = 0.36
+bottom_radius = 0.44
+height = 5.4
+radial_segments = 8
+
+[sub_resource type="BoxMesh" id="BoxMesh_arch_beam"]
+material = SubResource("StandardMaterial3D_roof_dark")
+size = Vector3(7.8, 0.48, 0.72)
+
+[sub_resource type="BoxMesh" id="BoxMesh_arch_cap"]
+material = SubResource("StandardMaterial3D_roof_dark")
+size = Vector3(9.4, 0.32, 1.05)
+
+[sub_resource type="BoxMesh" id="BoxMesh_brazier_base"]
+material = SubResource("StandardMaterial3D_stone_trim")
+size = Vector3(0.68, 1.1, 0.68)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ember_unshaded"]
+shading_mode = 0
+albedo_color = Color(1, 0.54, 0.16, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_flame"]
+material = SubResource("StandardMaterial3D_ember_unshaded")
+radius = 0.24
+height = 0.56
+radial_segments = 6
+rings = 4
+
+[sub_resource type="BoxMesh" id="BoxMesh_distant_ridge"]
+material = SubResource("StandardMaterial3D_stone_dark")
+size = Vector3(36, 3.2, 1.5)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fake_sheen"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.45, 0.18, 0.08)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_fake_sheen"]
+material = SubResource("StandardMaterial3D_fake_sheen")
+size = Vector2(9.5, 2.2)
+
+[node name="Arena" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_arena")
+
+[node name="Lighting" type="Node3D" parent="."]
+
+[node name="KeyLight" type="DirectionalLight3D" parent="Lighting"]
+position = Vector3(3, 6, 4)
+rotation = Vector3(-0.78, 0.48, 0)
+light_color = Color(1, 0.86, 0.68, 1)
+light_energy = 2.0
+shadow_enabled = true
+shadow_bias = 0.05
+shadow_normal_bias = 1.0
+directional_shadow_mode = 0
+directional_shadow_max_distance = 16.0
+
+[node name="BrazierLightLeft" type="OmniLight3D" parent="Lighting"]
+position = Vector3(-3.6, 1.75, -2.9)
+light_color = Color(1, 0.46, 0.14, 1)
+light_energy = 2.4
+shadow_enabled = false
+omni_range = 6.5
+omni_attenuation = 1.4
+
+[node name="BrazierLightRight" type="OmniLight3D" parent="Lighting"]
+position = Vector3(3.6, 1.75, -2.9)
+light_color = Color(1, 0.46, 0.14, 1)
+light_energy = 2.4
+shadow_enabled = false
+omni_range = 6.5
+omni_attenuation = 1.4
+
+[node name="Floor" type="Node3D" parent="."]
+
+[node name="StageFloor" type="MeshInstance3D" parent="Floor"]
+mesh = SubResource("PlaneMesh_floor")
+
+[node name="FakeFloorSheen" type="MeshInstance3D" parent="Floor"]
+position = Vector3(0, 0.004, -0.3)
+mesh = SubResource("PlaneMesh_fake_sheen")
+
+[node name="RearCurb" type="MeshInstance3D" parent="Floor"]
+position = Vector3(0, 0.18, -5.6)
+mesh = SubResource("BoxMesh_curb")
+
+[node name="FrontCurb" type="MeshInstance3D" parent="Floor"]
+position = Vector3(0, -0.16, 5.8)
+mesh = SubResource("BoxMesh_curb")
+
+[node name="Architecture" type="Node3D" parent="."]
+
+[node name="ArchPillarLeft" type="MeshInstance3D" parent="Architecture"]
+position = Vector3(-2.9, 2.7, -5.1)
+mesh = SubResource("CylinderMesh_pillar")
+
+[node name="ArchPillarRight" type="MeshInstance3D" parent="Architecture"]
+position = Vector3(2.9, 2.7, -5.1)
+mesh = SubResource("CylinderMesh_pillar")
+
+[node name="ArchLowerBeam" type="MeshInstance3D" parent="Architecture"]
+position = Vector3(0, 4.15, -5.1)
+mesh = SubResource("BoxMesh_arch_beam")
+
+[node name="ArchTopCap" type="MeshInstance3D" parent="Architecture"]
+position = Vector3(0, 5.25, -5.1)
+mesh = SubResource("BoxMesh_arch_cap")
+
+[node name="OuterPillarLeft" type="MeshInstance3D" parent="Architecture"]
+position = Vector3(-6.9, 2.7, -4.6)
+mesh = SubResource("CylinderMesh_pillar")
+
+[node name="OuterPillarRight" type="MeshInstance3D" parent="Architecture"]
+position = Vector3(6.9, 2.7, -4.6)
+mesh = SubResource("CylinderMesh_pillar")
+
+[node name="WallLeft" type="MeshInstance3D" parent="Architecture"]
+position = Vector3(-6.8, 1.8, -5.8)
+mesh = SubResource("BoxMesh_side_wall")
+
+[node name="WallRight" type="MeshInstance3D" parent="Architecture"]
+position = Vector3(6.8, 1.8, -5.8)
+mesh = SubResource("BoxMesh_side_wall")
+
+[node name="DistantRidge" type="MeshInstance3D" parent="Architecture"]
+position = Vector3(0, 0.9, -12.5)
+mesh = SubResource("BoxMesh_distant_ridge")
+
+[node name="Braziers" type="Node3D" parent="."]
+
+[node name="BrazierInnerLeft" type="Node3D" parent="Braziers"]
+position = Vector3(-3.6, 0, -2.9)
+
+[node name="Base" type="MeshInstance3D" parent="Braziers/BrazierInnerLeft"]
+position = Vector3(0, 0.55, 0)
+mesh = SubResource("BoxMesh_brazier_base")
+
+[node name="Flame" type="MeshInstance3D" parent="Braziers/BrazierInnerLeft"]
+position = Vector3(0, 1.38, 0)
+mesh = SubResource("SphereMesh_flame")
+
+[node name="BrazierInnerRight" type="Node3D" parent="Braziers"]
+position = Vector3(3.6, 0, -2.9)
+
+[node name="Base" type="MeshInstance3D" parent="Braziers/BrazierInnerRight"]
+position = Vector3(0, 0.55, 0)
+mesh = SubResource("BoxMesh_brazier_base")
+
+[node name="Flame" type="MeshInstance3D" parent="Braziers/BrazierInnerRight"]
+position = Vector3(0, 1.38, 0)
+mesh = SubResource("SphereMesh_flame")
+
+[node name="BrazierOuterLeft" type="Node3D" parent="Braziers"]
+position = Vector3(-6.2, 0, -2.4)
+
+[node name="Base" type="MeshInstance3D" parent="Braziers/BrazierOuterLeft"]
+position = Vector3(0, 0.55, 0)
+mesh = SubResource("BoxMesh_brazier_base")
+
+[node name="Flame" type="MeshInstance3D" parent="Braziers/BrazierOuterLeft"]
+position = Vector3(0, 1.38, 0)
+mesh = SubResource("SphereMesh_flame")
+
+[node name="BrazierOuterRight" type="Node3D" parent="Braziers"]
+position = Vector3(6.2, 0, -2.4)
+
+[node name="Base" type="MeshInstance3D" parent="Braziers/BrazierOuterRight"]
+position = Vector3(0, 0.55, 0)
+mesh = SubResource("BoxMesh_brazier_base")
+
+[node name="Flame" type="MeshInstance3D" parent="Braziers/BrazierOuterRight"]
+position = Vector3(0, 1.38, 0)
+mesh = SubResource("SphereMesh_flame")
