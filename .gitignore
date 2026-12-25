@@ -1,0 +1,17 @@
+# Godot 4+ specific ignores
+.godot/
+/android/build/
+
+# Exported builds and signing keys
+build/
+*.apk
+*.aab
+*.idsig
+*.keystore
+*.jks
+
+# Editor / OS noise
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db

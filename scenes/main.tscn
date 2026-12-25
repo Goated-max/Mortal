@@ -1,0 +1,282 @@
+[gd_scene load_steps=23 format=3]
+
+[ext_resource type="Script" path="res://scripts/main.gd" id="1_main_script"]
+[ext_resource type="Shader" path="res://assets/shaders/stage_floor.gdshader" id="2_floor_shader"]
+[ext_resource type="PackedScene" path="res://ui/debug_overlay.tscn" id="3_debug_overlay"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_stage"]
+sky_top_color = Color(0.035, 0.045, 0.085, 1)
+sky_horizon_color = Color(0.24, 0.13, 0.12, 1)
+ground_bottom_color = Color(0.02, 0.02, 0.03, 1)
+ground_horizon_color = Color(0.14, 0.085, 0.09, 1)
+sun_angle_max = 18.0
+sun_curve = 0.25
+
+[sub_resource type="Sky" id="Sky_stage"]
+sky_material = SubResource("ProceduralSkyMaterial_stage")
+
+[sub_resource type="Environment" id="Environment_stage"]
+background_mode = 2
+sky = SubResource("Sky_stage")
+ambient_light_source = 3
+ambient_light_energy = 0.55
+tonemap_mode = 3
+glow_enabled = true
+glow_intensity = 0.65
+glow_bloom = 0.12
+glow_blend_mode = 1
+glow_hdr_threshold = 0.9
+fog_enabled = true
+fog_light_color = Color(0.12, 0.085, 0.095, 1)
+fog_density = 0.018
+fog_sky_affect = 0.45
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_floor"]
+render_priority = 0
+shader = ExtResource("2_floor_shader")
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_floor"]
+material = SubResource("ShaderMaterial_floor")
+size = Vector2(28, 16)
+subdivide_width = 1
+subdivide_depth = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_stone_dark"]
+albedo_color = Color(0.085, 0.09, 0.115, 1)
+metallic = 0.25
+roughness = 0.62
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall"]
+material = SubResource("StandardMaterial3D_stone_dark")
+size = Vector3(26, 5.2, 0.8)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_pillar"]
+material = SubResource("StandardMaterial3D_stone_dark")
+top_radius = 0.42
+bottom_radius = 0.52
+height = 5.6
+radial_segments = 12
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ember"]
+albedo_color = Color(1, 0.52, 0.18, 1)
+emission_enabled = true
+emission = Color(1, 0.42, 0.1, 1)
+emission_energy_multiplier = 3.2
+
+[sub_resource type="SphereMesh" id="SphereMesh_brazier_flame"]
+material = SubResource("StandardMaterial3D_ember")
+radius = 0.22
+height = 0.44
+radial_segments = 10
+rings = 6
+
+[sub_resource type="BoxMesh" id="BoxMesh_plinth"]
+material = SubResource("StandardMaterial3D_stone_dark")
+size = Vector3(0.7, 1.05, 0.7)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fighter_1"]
+albedo_color = Color(0.14, 0.34, 0.62, 1)
+metallic = 0.38
+roughness = 0.32
+rim_enabled = true
+rim = 0.9
+rim_tint = 0.22
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fighter_1_visor"]
+albedo_color = Color(0.45, 0.88, 1, 1)
+emission_enabled = true
+emission = Color(0.28, 0.82, 1, 1)
+emission_energy_multiplier = 2.6
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fighter_2"]
+albedo_color = Color(0.56, 0.13, 0.16, 1)
+metallic = 0.38
+roughness = 0.32
+rim_enabled = true
+rim = 0.9
+rim_tint = 0.22
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fighter_2_visor"]
+albedo_color = Color(1, 0.58, 0.2, 1)
+emission_enabled = true
+emission = Color(1, 0.45, 0.12, 1)
+emission_energy_multiplier = 2.6
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_belt"]
+albedo_color = Color(0.12, 0.11, 0.13, 1)
+metallic = 0.65
+roughness = 0.38
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_fighter"]
+radius = 0.4
+height = 1.92
+radial_segments = 20
+rings = 6
+
+[sub_resource type="BoxMesh" id="BoxMesh_visor"]
+size = Vector3(0.46, 0.14, 0.18)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_belt"]
+material = SubResource("StandardMaterial3D_belt")
+top_radius = 0.42
+bottom_radius = 0.42
+height = 0.14
+radial_segments = 16
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1_main_script")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_stage")
+
+[node name="Lighting" type="Node3D" parent="."]
+
+[node name="KeyLight" type="DirectionalLight3D" parent="Lighting"]
+position = Vector3(4, 6, 4)
+rotation = Vector3(-0.82, 0.55, 0)
+light_color = Color(1, 0.88, 0.72, 1)
+light_energy = 2.35
+shadow_enabled = true
+shadow_bias = 0.04
+shadow_normal_bias = 1.5
+directional_shadow_mode = 1
+directional_shadow_max_distance = 22.0
+
+[node name="RimLightLeft" type="SpotLight3D" parent="Lighting"]
+position = Vector3(-4.8, 2.8, -3.6)
+rotation = Vector3(-0.314, -2.33, 0)
+light_color = Color(0.32, 0.74, 1, 1)
+light_energy = 8.5
+shadow_enabled = false
+spot_range = 14.0
+spot_angle = 36.0
+spot_angle_attenuation = 0.65
+
+[node name="RimLightRight" type="SpotLight3D" parent="Lighting"]
+position = Vector3(4.8, 2.8, -3.6)
+rotation = Vector3(-0.314, 2.33, 0)
+light_color = Color(1, 0.36, 0.2, 1)
+light_energy = 8.5
+shadow_enabled = false
+spot_range = 14.0
+spot_angle = 36.0
+spot_angle_attenuation = 0.65
+
+[node name="BrazierLightLeft" type="OmniLight3D" parent="Lighting"]
+position = Vector3(-5.2, 1.8, -3.4)
+light_color = Color(1, 0.48, 0.16, 1)
+light_energy = 2.2
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1.4
+
+[node name="BrazierLightRight" type="OmniLight3D" parent="Lighting"]
+position = Vector3(5.2, 1.8, -3.4)
+light_color = Color(1, 0.48, 0.16, 1)
+light_energy = 2.2
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1.4
+
+[node name="ReflectionProbe" type="ReflectionProbe" parent="Lighting"]
+position = Vector3(0, 2.2, 0)
+update_mode = 0
+intensity = 0.9
+max_distance = 24.0
+size = Vector3(28, 6, 18)
+enable_box_projection = true
+
+[node name="Stage" type="Node3D" parent="."]
+
+[node name="StageFloor" type="MeshInstance3D" parent="Stage"]
+mesh = SubResource("PlaneMesh_floor")
+
+[node name="BackWall" type="MeshInstance3D" parent="Stage"]
+position = Vector3(0, 2.4, -5.8)
+mesh = SubResource("BoxMesh_wall")
+
+[node name="PillarLeftOuter" type="MeshInstance3D" parent="Stage"]
+position = Vector3(-6.8, 2.8, -4.6)
+mesh = SubResource("CylinderMesh_pillar")
+
+[node name="PillarLeftInner" type="MeshInstance3D" parent="Stage"]
+position = Vector3(-3.2, 2.8, -4.8)
+mesh = SubResource("CylinderMesh_pillar")
+
+[node name="PillarRightInner" type="MeshInstance3D" parent="Stage"]
+position = Vector3(3.2, 2.8, -4.8)
+mesh = SubResource("CylinderMesh_pillar")
+
+[node name="PillarRightOuter" type="MeshInstance3D" parent="Stage"]
+position = Vector3(6.8, 2.8, -4.6)
+mesh = SubResource("CylinderMesh_pillar")
+
+[node name="BrazierLeft" type="Node3D" parent="Stage"]
+position = Vector3(-5.2, 0, -3.4)
+
+[node name="Plinth" type="MeshInstance3D" parent="Stage/BrazierLeft"]
+position = Vector3(0, 0.525, 0)
+mesh = SubResource("BoxMesh_plinth")
+
+[node name="Flame" type="MeshInstance3D" parent="Stage/BrazierLeft"]
+position = Vector3(0, 1.32, 0)
+mesh = SubResource("SphereMesh_brazier_flame")
+
+[node name="BrazierRight" type="Node3D" parent="Stage"]
+position = Vector3(5.2, 0, -3.4)
+
+[node name="Plinth" type="MeshInstance3D" parent="Stage/BrazierRight"]
+position = Vector3(0, 0.525, 0)
+mesh = SubResource("BoxMesh_plinth")
+
+[node name="Flame" type="MeshInstance3D" parent="Stage/BrazierRight"]
+position = Vector3(0, 1.32, 0)
+mesh = SubResource("SphereMesh_brazier_flame")
+
+[node name="Fighters" type="Node3D" parent="."]
+
+[node name="Fighter1" type="Node3D" parent="Fighters"]
+position = Vector3(-1.85, 0, 0)
+rotation = Vector3(0, -1.5707964, 0)
+
+[node name="Body" type="MeshInstance3D" parent="Fighters/Fighter1"]
+position = Vector3(0, 0.96, 0)
+mesh = SubResource("CapsuleMesh_fighter")
+surface_material_override/0 = SubResource("StandardMaterial3D_fighter_1")
+
+[node name="Visor" type="MeshInstance3D" parent="Fighters/Fighter1"]
+position = Vector3(0, 1.5, -0.34)
+mesh = SubResource("BoxMesh_visor")
+surface_material_override/0 = SubResource("StandardMaterial3D_fighter_1_visor")
+
+[node name="Belt" type="MeshInstance3D" parent="Fighters/Fighter1"]
+position = Vector3(0, 0.88, 0)
+mesh = SubResource("CylinderMesh_belt")
+
+[node name="Fighter2" type="Node3D" parent="Fighters"]
+position = Vector3(1.85, 0, 0)
+rotation = Vector3(0, 1.5707964, 0)
+
+[node name="Body" type="MeshInstance3D" parent="Fighters/Fighter2"]
+position = Vector3(0, 0.96, 0)
+mesh = SubResource("CapsuleMesh_fighter")
+surface_material_override/0 = SubResource("StandardMaterial3D_fighter_2")
+
+[node name="Visor" type="MeshInstance3D" parent="Fighters/Fighter2"]
+position = Vector3(0, 1.5, -0.34)
+mesh = SubResource("BoxMesh_visor")
+surface_material_override/0 = SubResource("StandardMaterial3D_fighter_2_visor")
+
+[node name="Belt" type="MeshInstance3D" parent="Fighters/Fighter2"]
+position = Vector3(0, 0.88, 0)
+mesh = SubResource("CylinderMesh_belt")
+
+[node name="FightCamera" type="Camera3D" parent="."]
+position = Vector3(0, 1.85, 7.2)
+rotation = Vector3(-0.095, 0, 0)
+current = true
+fov = 38.0
+near = 0.1
+far = 100.0
+
+[node name="DebugOverlay" parent="." instance=ExtResource("3_debug_overlay")]
