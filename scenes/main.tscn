@@ -1,10 +1,13 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main_script"]
 [ext_resource type="PackedScene" path="res://scenes/arena.tscn" id="2_arena_scene"]
-[ext_resource type="PackedScene" path="res://scenes/fighter_rig.tscn" id="3_fighter_rig"]
-[ext_resource type="Script" path="res://scripts/camera_rig.gd" id="4_camera_rig"]
-[ext_resource type="PackedScene" path="res://ui/debug_overlay.tscn" id="5_debug_overlay"]
+[ext_resource type="Script" path="res://scripts/combat/fighter_controller.gd" id="3_fighter_ctrl"]
+[ext_resource type="PackedScene" path="res://scenes/fighter_rig.tscn" id="4_fighter_rig"]
+[ext_resource type="Script" path="res://scripts/camera_rig.gd" id="5_camera_rig"]
+[ext_resource type="Script" path="res://scripts/combat/hit_fx_manager.gd" id="6_hit_fx"]
+[ext_resource type="Script" path="res://scripts/match_manager.gd" id="7_match_mgr"]
+[ext_resource type="PackedScene" path="res://ui/debug_overlay.tscn" id="8_debug_overlay"]
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1_main_script")
@@ -13,29 +16,51 @@ script = ExtResource("1_main_script")
 
 [node name="Fighters" type="Node3D" parent="."]
 
-[node name="Fighter1" parent="Fighters" instance=ExtResource("3_fighter_rig")]
-position = Vector3(-1.8, 0, 0)
+[node name="Player1" type="Node3D" parent="Fighters" node_paths=PackedStringArray("rig")]
+position = Vector3(-1.95, 0, 0)
 rotation = Vector3(0, -1.5707964, 0)
+script = ExtResource("3_fighter_ctrl")
+player_index = 0
+rig = NodePath("FighterRig")
+
+[node name="FighterRig" parent="Fighters/Player1" instance=ExtResource("4_fighter_rig")]
 primary_color = Color(0.12, 0.36, 0.72, 1)
 secondary_color = Color(0.08, 0.1, 0.16, 1)
 accent_color = Color(0.32, 0.88, 1, 1)
 rim_color = Color(0.35, 0.85, 1, 1)
 
-[node name="Fighter2" parent="Fighters" instance=ExtResource("3_fighter_rig")]
-position = Vector3(1.8, 0, 0)
+[node name="Player2" type="Node3D" parent="Fighters" node_paths=PackedStringArray("rig")]
+position = Vector3(1.95, 0, 0)
 rotation = Vector3(0, 1.5707964, 0)
+script = ExtResource("3_fighter_ctrl")
+player_index = 1
+rig = NodePath("FighterRig")
+
+[node name="FighterRig" parent="Fighters/Player2" instance=ExtResource("4_fighter_rig")]
 primary_color = Color(0.66, 0.14, 0.16, 1)
 secondary_color = Color(0.11, 0.08, 0.09, 1)
 accent_color = Color(1, 0.62, 0.16, 1)
 rim_color = Color(1, 0.45, 0.18, 1)
 idle_start_offset = 0.65
 
-[node name="CameraRig" type="Camera3D" parent="."]
+[node name="HitFxManager" type="Node3D" parent="."]
+script = ExtResource("6_hit_fx")
+
+[node name="CameraRig" type="Camera3D" parent="." node_paths=PackedStringArray("fighter_a", "fighter_b")]
 position = Vector3(0, 1.75, 6.8)
 current = true
 fov = 38.0
 near = 0.1
-far = 60.0
-script = ExtResource("4_camera_rig")
+far = 55.0
+script = ExtResource("5_camera_rig")
+fighter_a = NodePath("../Fighters/Player1")
+fighter_b = NodePath("../Fighters/Player2")
 
-[node name="DebugOverlay" parent="." instance=ExtResource("5_debug_overlay")]
+[node name="MatchManager" type="Node" parent="." node_paths=PackedStringArray("player_1", "player_2", "camera_rig", "hit_fx")]
+script = ExtResource("7_match_mgr")
+player_1 = NodePath("../Fighters/Player1")
+player_2 = NodePath("../Fighters/Player2")
+camera_rig = NodePath("../CameraRig")
+hit_fx = NodePath("../HitFxManager")
+
+[node name="DebugOverlay" parent="." instance=ExtResource("8_debug_overlay")]

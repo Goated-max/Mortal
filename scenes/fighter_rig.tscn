@@ -1,51 +1,46 @@
-[gd_scene load_steps=22 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://scripts/fighter_rig.gd" id="1_fighter_script"]
-[ext_resource type="Shader" path="res://assets/shaders/fighter_rim.gdshader" id="2_rim_shader"]
-[ext_resource type="Shader" path="res://assets/shaders/blob_shadow.gdshader" id="3_blob_shader"]
+[ext_resource type="Shader" path="res://assets/shaders/blob_shadow.gdshader" id="2_blob_shader"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_blob"]
 render_priority = 0
-shader = ExtResource("3_blob_shader")
+shader = ExtResource("2_blob_shader")
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_blob"]
 material = SubResource("ShaderMaterial_blob")
-size = Vector2(1.25, 0.95)
+size = Vector2(1.3, 0.95)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_primary"]
-render_priority = 0
-shader = ExtResource("2_rim_shader")
-shader_parameter/albedo_color = Color(0.14, 0.34, 0.64, 1)
-shader_parameter/rim_color = Color(0.35, 0.85, 1, 1)
-shader_parameter/rim_power = 2.6
-shader_parameter/rim_strength = 0.95
-shader_parameter/roughness_val = 0.42
-shader_parameter/metallic_val = 0.28
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_primary"]
+albedo_color = Color(0.14, 0.36, 0.72, 1)
+metallic = 0.25
+roughness = 0.42
+rim_enabled = true
+rim = 0.72
+rim_tint = 0.25
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_secondary"]
-render_priority = 0
-shader = ExtResource("2_rim_shader")
-shader_parameter/albedo_color = Color(0.09, 0.11, 0.15, 1)
-shader_parameter/rim_color = Color(0.35, 0.85, 1, 1)
-shader_parameter/rim_power = 2.6
-shader_parameter/rim_strength = 0.55
-shader_parameter/roughness_val = 0.48
-shader_parameter/metallic_val = 0.22
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_secondary"]
+albedo_color = Color(0.08, 0.1, 0.16, 1)
+metallic = 0.18
+roughness = 0.5
+rim_enabled = true
+rim = 0.42
+rim_tint = 0.25
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_accent"]
 shading_mode = 0
-albedo_color = Color(0.32, 0.85, 1, 1)
+albedo_color = Color(0.32, 0.88, 1, 1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_pelvis"]
-material = SubResource("ShaderMaterial_secondary")
+material = SubResource("StandardMaterial3D_secondary")
 size = Vector3(0.34, 0.16, 0.2)
 
 [sub_resource type="BoxMesh" id="BoxMesh_torso"]
-material = SubResource("ShaderMaterial_primary")
+material = SubResource("StandardMaterial3D_primary")
 size = Vector3(0.42, 0.46, 0.22)
 
 [sub_resource type="BoxMesh" id="BoxMesh_head"]
-material = SubResource("ShaderMaterial_primary")
+material = SubResource("StandardMaterial3D_primary")
 size = Vector3(0.21, 0.24, 0.23)
 
 [sub_resource type="BoxMesh" id="BoxMesh_visor"]
@@ -53,31 +48,31 @@ material = SubResource("StandardMaterial3D_accent")
 size = Vector3(0.17, 0.042, 0.04)
 
 [sub_resource type="BoxMesh" id="BoxMesh_shoulder"]
-material = SubResource("ShaderMaterial_primary")
+material = SubResource("StandardMaterial3D_primary")
 size = Vector3(0.15, 0.11, 0.16)
 
 [sub_resource type="BoxMesh" id="BoxMesh_upper_arm"]
-material = SubResource("ShaderMaterial_secondary")
+material = SubResource("StandardMaterial3D_secondary")
 size = Vector3(0.11, 0.3, 0.11)
 
 [sub_resource type="BoxMesh" id="BoxMesh_lower_arm"]
-material = SubResource("ShaderMaterial_secondary")
+material = SubResource("StandardMaterial3D_secondary")
 size = Vector3(0.095, 0.28, 0.095)
 
 [sub_resource type="BoxMesh" id="BoxMesh_hand"]
-material = SubResource("ShaderMaterial_secondary")
+material = SubResource("StandardMaterial3D_secondary")
 size = Vector3(0.095, 0.095, 0.11)
 
 [sub_resource type="BoxMesh" id="BoxMesh_upper_leg"]
-material = SubResource("ShaderMaterial_secondary")
+material = SubResource("StandardMaterial3D_secondary")
 size = Vector3(0.15, 0.44, 0.16)
 
 [sub_resource type="BoxMesh" id="BoxMesh_lower_leg"]
-material = SubResource("ShaderMaterial_primary")
+material = SubResource("StandardMaterial3D_primary")
 size = Vector3(0.125, 0.42, 0.14)
 
 [sub_resource type="BoxMesh" id="BoxMesh_foot"]
-material = SubResource("ShaderMaterial_secondary")
+material = SubResource("StandardMaterial3D_secondary")
 size = Vector3(0.125, 0.08, 0.25)
 
 [sub_resource type="Animation" id="Animation_idle"]
@@ -171,7 +166,7 @@ _data = {
 script = ExtResource("1_fighter_script")
 
 [node name="BlobShadow" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.012, 0)
+position = Vector3(0, 0.014, 0)
 cast_shadow = 0
 mesh = SubResource("PlaneMesh_blob")
 
@@ -183,6 +178,7 @@ mesh = SubResource("PlaneMesh_blob")
 position = Vector3(0, 0.88, 0)
 
 [node name="PelvisMesh" type="MeshInstance3D" parent="ModelRoot/SkeletonProxy/Pelvis"]
+cast_shadow = 0
 mesh = SubResource("BoxMesh_pelvis")
 
 [node name="Torso" type="Node3D" parent="ModelRoot/SkeletonProxy/Pelvis"]
@@ -190,6 +186,7 @@ position = Vector3(0, 0.1, 0)
 
 [node name="TorsoMesh" type="MeshInstance3D" parent="ModelRoot/SkeletonProxy/Pelvis/Torso"]
 position = Vector3(0, 0.24, 0)
+cast_shadow = 0
 mesh = SubResource("BoxMesh_torso")
 
 [node name="Head" type="Node3D" parent="ModelRoot/SkeletonProxy/Pelvis/Torso"]
@@ -197,6 +194,7 @@ position = Vector3(0, 0.5, 0)
 
 [node name="HeadMesh" type="MeshInstance3D" parent="ModelRoot/SkeletonProxy/Pelvis/Torso/Head"]
 position = Vector3(0, 0.14, 0)
+cast_shadow = 0
 mesh = SubResource("BoxMesh_head")
 
 [node name="VisorMesh" type="MeshInstance3D" parent="ModelRoot/SkeletonProxy/Pelvis/Torso/Head"]
@@ -209,10 +207,12 @@ position = Vector3(-0.28, 0.4, 0)
 
 [node name="ShoulderMesh" type="MeshInstance3D" parent="ModelRoot/SkeletonProxy/Pelvis/Torso/LeftUpperArm"]
 position = Vector3(-0.01, 0.02, 0)
+cast_shadow = 0
 mesh = SubResource("BoxMesh_shoulder")
 
 [node name="UpperArmMesh" type="MeshInstance3D" parent="ModelRoot/SkeletonProxy/Pelvis/Torso/LeftUpperArm"]
 position = Vector3(0, -0.15, 0)
+cast_shadow = 0
 mesh = SubResource("BoxMesh_upper_arm")
 
 [node name="LeftLowerArm" type="Node3D" parent="ModelRoot/SkeletonProxy/Pelvis/Torso/LeftUpperArm"]
@@ -220,10 +220,12 @@ position = Vector3(0, -0.28, 0)
 
 [node name="LowerArmMesh" type="MeshInstance3D" parent="ModelRoot/SkeletonProxy/Pelvis/Torso/LeftUpperArm/LeftLowerArm"]
 position = Vector3(0, -0.14, 0)
+cast_shadow = 0
 mesh = SubResource("BoxMesh_lower_arm")
 
 [node name="HandMesh" type="MeshInstance3D" parent="ModelRoot/SkeletonProxy/Pelvis/Torso/LeftUpperArm/LeftLowerArm"]
 position = Vector3(0, -0.3, 0)
+cast_shadow = 0
 mesh = SubResource("BoxMesh_hand")
 
 [node name="RightUpperArm" type="Node3D" parent="ModelRoot/SkeletonProxy/Pelvis/Torso"]
@@ -231,10 +233,12 @@ position = Vector3(0.28, 0.4, 0)
 
 [node name="ShoulderMesh" type="MeshInstance3D" parent="ModelRoot/SkeletonProxy/Pelvis/Torso/RightUpperArm"]
 position = Vector3(0.01, 0.02, 0)
+cast_shadow = 0
 mesh = SubResource("BoxMesh_shoulder")
 
 [node name="UpperArmMesh" type="MeshInstance3D" parent="ModelRoot/SkeletonProxy/Pelvis/Torso/RightUpperArm"]
 position = Vector3(0, -0.15, 0)
+cast_shadow = 0
 mesh = SubResource("BoxMesh_upper_arm")
 
 [node name="RightLowerArm" type="Node3D" parent="ModelRoot/SkeletonProxy/Pelvis/Torso/RightUpperArm"]
@@ -242,10 +246,12 @@ position = Vector3(0, -0.28, 0)
 
 [node name="LowerArmMesh" type="MeshInstance3D" parent="ModelRoot/SkeletonProxy/Pelvis/Torso/RightUpperArm/RightLowerArm"]
 position = Vector3(0, -0.14, 0)
+cast_shadow = 0
 mesh = SubResource("BoxMesh_lower_arm")
 
 [node name="HandMesh" type="MeshInstance3D" parent="ModelRoot/SkeletonProxy/Pelvis/Torso/RightUpperArm/RightLowerArm"]
 position = Vector3(0, -0.3, 0)
+cast_shadow = 0
 mesh = SubResource("BoxMesh_hand")
 
 [node name="LeftUpperLeg" type="Node3D" parent="ModelRoot/SkeletonProxy/Pelvis"]
@@ -253,6 +259,7 @@ position = Vector3(-0.13, -0.06, 0)
 
 [node name="UpperLegMesh" type="MeshInstance3D" parent="ModelRoot/SkeletonProxy/Pelvis/LeftUpperLeg"]
 position = Vector3(0, -0.22, 0)
+cast_shadow = 0
 mesh = SubResource("BoxMesh_upper_leg")
 
 [node name="LeftLowerLeg" type="Node3D" parent="ModelRoot/SkeletonProxy/Pelvis/LeftUpperLeg"]
@@ -260,10 +267,12 @@ position = Vector3(0, -0.41, 0)
 
 [node name="LowerLegMesh" type="MeshInstance3D" parent="ModelRoot/SkeletonProxy/Pelvis/LeftUpperLeg/LeftLowerLeg"]
 position = Vector3(0, -0.2, 0)
+cast_shadow = 0
 mesh = SubResource("BoxMesh_lower_leg")
 
 [node name="FootMesh" type="MeshInstance3D" parent="ModelRoot/SkeletonProxy/Pelvis/LeftUpperLeg/LeftLowerLeg"]
 position = Vector3(0, -0.39, -0.05)
+cast_shadow = 0
 mesh = SubResource("BoxMesh_foot")
 
 [node name="RightUpperLeg" type="Node3D" parent="ModelRoot/SkeletonProxy/Pelvis"]
@@ -271,6 +280,7 @@ position = Vector3(0.13, -0.06, 0)
 
 [node name="UpperLegMesh" type="MeshInstance3D" parent="ModelRoot/SkeletonProxy/Pelvis/RightUpperLeg"]
 position = Vector3(0, -0.22, 0)
+cast_shadow = 0
 mesh = SubResource("BoxMesh_upper_leg")
 
 [node name="RightLowerLeg" type="Node3D" parent="ModelRoot/SkeletonProxy/Pelvis/RightUpperLeg"]
@@ -278,10 +288,12 @@ position = Vector3(0, -0.41, 0)
 
 [node name="LowerLegMesh" type="MeshInstance3D" parent="ModelRoot/SkeletonProxy/Pelvis/RightUpperLeg/RightLowerLeg"]
 position = Vector3(0, -0.2, 0)
+cast_shadow = 0
 mesh = SubResource("BoxMesh_lower_leg")
 
 [node name="FootMesh" type="MeshInstance3D" parent="ModelRoot/SkeletonProxy/Pelvis/RightUpperLeg/RightLowerLeg"]
 position = Vector3(0, -0.39, -0.05)
+cast_shadow = 0
 mesh = SubResource("BoxMesh_foot")
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="ModelRoot"]
