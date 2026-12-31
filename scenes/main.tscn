@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main_script"]
 [ext_resource type="PackedScene" path="res://scenes/arena.tscn" id="2_arena_scene"]
@@ -8,6 +8,8 @@
 [ext_resource type="Script" path="res://scripts/combat/hit_fx_manager.gd" id="6_hit_fx"]
 [ext_resource type="Script" path="res://scripts/match_manager.gd" id="7_match_mgr"]
 [ext_resource type="PackedScene" path="res://ui/debug_overlay.tscn" id="8_debug_overlay"]
+[ext_resource type="PackedScene" path="res://ui/battle_hud.tscn" id="9_battle_hud"]
+[ext_resource type="PackedScene" path="res://ui/touch_controls.tscn" id="10_touch_controls"]
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1_main_script")
@@ -62,5 +64,13 @@ player_1 = NodePath("../Fighters/Player1")
 player_2 = NodePath("../Fighters/Player2")
 camera_rig = NodePath("../CameraRig")
 hit_fx = NodePath("../HitFxManager")
+
+[node name="BattleHUD" parent="." node_paths=PackedStringArray("match_manager", "debug_overlay", "touch_controls") instance=ExtResource("9_battle_hud")]
+match_manager = NodePath("../MatchManager")
+debug_overlay = NodePath("../DebugOverlay")
+touch_controls = NodePath("../TouchControls")
+
+[node name="TouchControls" parent="." node_paths=PackedStringArray("match_manager") instance=ExtResource("10_touch_controls")]
+match_manager = NodePath("../MatchManager")
 
 [node name="DebugOverlay" parent="." instance=ExtResource("8_debug_overlay")]

@@ -9,6 +9,7 @@ signal attack_pressed(player_index: int, move_id: StringName)
 signal block_held(player_index: int, held: bool)
 signal health_changed(player_index: int, current_hp: int, max_hp: int)
 signal round_state_changed(state_name: String, round_number: int, p1_rounds: int, p2_rounds: int, timer_sec: int, winner: int)
+signal combo_updated(attacker_index: int, hit_count: int)
 
 enum MatchState {
 	PRE_ROUND,
@@ -45,6 +46,11 @@ var _hitstop_frames: int = 0
 var _ai: AIController = AIController.new()
 var _last_p1_axis: float = 0.0
 var _last_p1_block: bool = false
+var _last_p1_combo_taken: int = 0
+var _last_p2_combo_taken: int = 0
+var _touch_p1_axis: float = 0.0
+var _touch_p1_crouch: bool = false
+var _touch_p1_block: bool = false
 
 
 func _ready() -> void:
@@ -91,6 +97,7 @@ func _physics_process(_delta: float) -> void:
 			_resolve_pushboxes()
 			_update_facing()
 			_resolve_hitboxes()
+			_sync_combo_signals()
 
 			_timer_accum += FIXED_DT
 			if _timer_accum >= 1.0:
@@ -125,6 +132,8 @@ func _physics_process(_delta: float) -> void:
 # --- Clean external input hooks for Step 4 touch controls ---
 
 func submit_move_input(player_idx: int, axis: float) -> void:
+	if player_idx == 0:
+		_touch_p1_axis = clampf(axis, -1.0, 1.0)
 	var f: FighterController = _get_fighter(player_idx)
 	if f == null:
 		return
@@ -133,12 +142,16 @@ func submit_move_input(player_idx: int, axis: float) -> void:
 
 
 func submit_crouch(player_idx: int, held: bool) -> void:
+	if player_idx == 0:
+		_touch_p1_crouch = held
 	var f: FighterController = _get_fighter(player_idx)
 	if f != null:
 		f.set_crouch_held(held)
 
 
 func submit_block(player_idx: int, held: bool) -> void:
+	if player_idx == 0:
+		_touch_p1_block = held
 	var f: FighterController = _get_fighter(player_idx)
 	if f == null:
 		return
@@ -158,6 +171,18 @@ func submit_attack(player_idx: int, move_id: StringName) -> void:
 		return
 	f.queue_attack(move_id)
 	attack_pressed.emit(player_idx, move_id)
+
+
+func restart_match() -> void:
+	_start_new_match()
+
+
+func set_ai_enabled(enabled: bool) -> void:
+	p2_ai_enabled = enabled
+	if not enabled and is_instance_valid(player_2):
+		player_2.set_move_input(0.0)
+		player_2.set_block_held(false)
+		player_2.set_crouch_held(false)
 
 
 func get_state_label() -> String:
@@ -191,11 +216,15 @@ func _start_round() -> void:
 	_timer_accum = 0.0
 	_hitstop_frames = 0
 	timer_sec = ROUND_TIME_SEC
+	_last_p1_combo_taken = 0
+	_last_p2_combo_taken = 0
 	_ai.reset()
 	player_1.set_controls_enabled(false)
 	player_2.set_controls_enabled(false)
 	player_1.reset_for_round(-SPAWN_OFFSET_X, 1.0)
 	player_2.reset_for_round(SPAWN_OFFSET_X, -1.0)
+	combo_updated.emit(0, 0)
+	combo_updated.emit(1, 0)
 	_emit_round_state()
 
 
@@ -283,6 +312,16 @@ func _resolve_hitboxes() -> void:
 		_apply_impact_juice(move_2, blocked_2, pt_2)
 
 
+func _sync_combo_signals() -> void:
+	# Combo count taken by player_2 is dealt by attacker_index 0 (P1), and vice versa.
+	if player_2.combo_count != _last_p2_combo_taken:
+		_last_p2_combo_taken = player_2.combo_count
+		combo_updated.emit(0, _last_p2_combo_taken)
+	if player_1.combo_count != _last_p1_combo_taken:
+		_last_p1_combo_taken = player_1.combo_count
+		combo_updated.emit(1, _last_p1_combo_taken)
+
+
 func _apply_impact_juice(move: MoveData, blocked: bool, impact_xy: Vector2) -> void:
 	var stop: int = maxi(1, move.hitstop_frames - (1 if blocked else 0))
 	_hitstop_frames = maxi(_hitstop_frames, stop)
@@ -293,15 +332,16 @@ func _apply_impact_juice(move: MoveData, blocked: bool, impact_xy: Vector2) -> v
 
 
 func _poll_keyboard_p1() -> void:
-	var axis: float = Input.get_axis(&"p1_left", &"p1_right")
+	var kb_axis: float = Input.get_axis(&"p1_left", &"p1_right")
+	var axis: float = _touch_p1_axis if absf(_touch_p1_axis) > 0.01 else kb_axis
 	if not is_equal_approx(axis, _last_p1_axis):
 		_last_p1_axis = axis
 		move_input.emit(0, axis)
 	player_1.set_move_input(axis)
 
-	player_1.set_crouch_held(Input.is_action_pressed(&"p1_crouch"))
+	player_1.set_crouch_held(_touch_p1_crouch or Input.is_action_pressed(&"p1_crouch"))
 
-	var blk: bool = Input.is_action_pressed(&"p1_block")
+	var blk: bool = _touch_p1_block or Input.is_action_pressed(&"p1_block")
 	if blk != _last_p1_block:
 		_last_p1_block = blk
 		block_held.emit(0, blk)

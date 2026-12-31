@@ -23,11 +23,11 @@ layer = 10
 script = ExtResource("1_overlay_script")
 
 [node name="MarginContainer" type="MarginContainer" parent="."]
-offset_right = 640.0
-offset_bottom = 170.0
+offset_right = 660.0
+offset_bottom = 290.0
 mouse_filter = 2
-theme_override_constants/margin_left = 28
-theme_override_constants/margin_top = 24
+theme_override_constants/margin_left = 44
+theme_override_constants/margin_top = 132
 
 [node name="PanelContainer" type="PanelContainer" parent="MarginContainer"]
 layout_mode = 2

@@ -1,0 +1,305 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/touch_controls.gd" id="1_touch_script"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dpad_base"]
+bg_color = Color(0.05, 0.06, 0.09, 0.42)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.76, 0.84, 0.96, 0.4)
+corner_radius_top_left = 170
+corner_radius_top_right = 170
+corner_radius_bottom_right = 170
+corner_radius_bottom_left = 170
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dpad_knob"]
+bg_color = Color(0.14, 0.22, 0.34, 0.72)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.42, 0.86, 1, 0.72)
+corner_radius_top_left = 60
+corner_radius_top_right = 60
+corner_radius_bottom_right = 60
+corner_radius_bottom_left = 60
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_lp"]
+bg_color = Color(0.06, 0.14, 0.22, 0.56)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.32, 0.84, 1, 0.82)
+corner_radius_top_left = 66
+corner_radius_top_right = 66
+corner_radius_bottom_right = 66
+corner_radius_bottom_left = 66
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hp"]
+bg_color = Color(0.2, 0.09, 0.1, 0.56)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.42, 0.32, 0.85)
+corner_radius_top_left = 66
+corner_radius_top_right = 66
+corner_radius_bottom_right = 66
+corner_radius_bottom_left = 66
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_lk"]
+bg_color = Color(0.18, 0.14, 0.06, 0.56)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.78, 0.28, 0.85)
+corner_radius_top_left = 66
+corner_radius_top_right = 66
+corner_radius_bottom_right = 66
+corner_radius_bottom_left = 66
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hk"]
+bg_color = Color(0.22, 0.08, 0.06, 0.56)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.5, 0.16, 0.88)
+corner_radius_top_left = 66
+corner_radius_top_right = 66
+corner_radius_bottom_right = 66
+corner_radius_bottom_left = 66
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_block"]
+bg_color = Color(0.08, 0.1, 0.16, 0.58)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.78, 0.88, 1, 0.8)
+corner_radius_top_left = 26
+corner_radius_top_right = 26
+corner_radius_bottom_right = 26
+corner_radius_bottom_left = 26
+
+[node name="TouchControls" type="CanvasLayer"]
+layer = 6
+script = ExtResource("1_touch_script")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="LeftZone" type="Control" parent="Root"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 76.0
+offset_top = -410.0
+offset_right = 416.0
+offset_bottom = -70.0
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="DpadBase" type="Panel" parent="Root/LeftZone"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_right = 340.0
+offset_bottom = 340.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_dpad_base")
+
+[node name="IndUp" type="ColorRect" parent="Root/LeftZone/DpadBase"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 150.0
+offset_top = 24.0
+offset_right = 190.0
+offset_bottom = 72.0
+mouse_filter = 2
+color = Color(0.75, 0.84, 0.96, 0.3)
+
+[node name="IndDown" type="ColorRect" parent="Root/LeftZone/DpadBase"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 150.0
+offset_top = 268.0
+offset_right = 190.0
+offset_bottom = 316.0
+mouse_filter = 2
+color = Color(0.75, 0.84, 0.96, 0.3)
+
+[node name="IndLeft" type="ColorRect" parent="Root/LeftZone/DpadBase"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 24.0
+offset_top = 150.0
+offset_right = 72.0
+offset_bottom = 190.0
+mouse_filter = 2
+color = Color(0.75, 0.84, 0.96, 0.3)
+
+[node name="IndRight" type="ColorRect" parent="Root/LeftZone/DpadBase"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 268.0
+offset_top = 150.0
+offset_right = 316.0
+offset_bottom = 190.0
+mouse_filter = 2
+color = Color(0.75, 0.84, 0.96, 0.3)
+
+[node name="DpadKnob" type="Panel" parent="Root/LeftZone/DpadBase"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 110.0
+offset_top = 110.0
+offset_right = 230.0
+offset_bottom = 230.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_dpad_knob")
+
+[node name="RightZone" type="Control" parent="Root"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -630.0
+offset_top = -470.0
+offset_right = -64.0
+offset_bottom = -58.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="BtnHP" type="Panel" parent="Root/RightZone"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 292.0
+offset_top = 14.0
+offset_right = 424.0
+offset_bottom = 146.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_hp")
+
+[node name="Label" type="Label" parent="Root/RightZone/BtnHP"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.9, 0.86, 0.95)
+theme_override_font_sizes/font_size = 34
+text = "HP"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BtnLP" type="Panel" parent="Root/RightZone"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 160.0
+offset_top = 140.0
+offset_right = 292.0
+offset_bottom = 272.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_lp")
+
+[node name="Label" type="Label" parent="Root/RightZone/BtnLP"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.88, 0.97, 1, 0.95)
+theme_override_font_sizes/font_size = 34
+text = "LP"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BtnHK" type="Panel" parent="Root/RightZone"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 422.0
+offset_top = 140.0
+offset_right = 554.0
+offset_bottom = 272.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_hk")
+
+[node name="Label" type="Label" parent="Root/RightZone/BtnHK"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.92, 0.84, 0.95)
+theme_override_font_sizes/font_size = 34
+text = "HK"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BtnLK" type="Panel" parent="Root/RightZone"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 292.0
+offset_top = 266.0
+offset_right = 424.0
+offset_bottom = 398.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_lk")
+
+[node name="Label" type="Label" parent="Root/RightZone/BtnLK"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.96, 0.86, 0.95)
+theme_override_font_sizes/font_size = 34
+text = "LK"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BtnBlock" type="Panel" parent="Root/RightZone"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 10.0
+offset_top = 278.0
+offset_right = 166.0
+offset_bottom = 394.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_block")
+
+[node name="Label" type="Label" parent="Root/RightZone/BtnBlock"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.92, 0.96, 1, 0.95)
+theme_override_font_sizes/font_size = 28
+text = "BLOCK"
+horizontal_alignment = 1
+vertical_alignment = 1
