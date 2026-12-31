@@ -59,7 +59,7 @@ func _input(event: InputEvent) -> void:
 		_set_keyboard_hidden(true)
 		return
 
-	if get_tree().paused:
+	if not visible or get_tree().paused:
 		return
 
 	if event is InputEventScreenTouch:

@@ -10,6 +10,7 @@ const COMBO_FADE_DELAY_SEC: float = 0.85
 @export var debug_overlay: CanvasLayer
 @export var touch_controls: CanvasLayer
 
+@onready var root_control: Control = $Root
 @onready var p1_hp_bar: ProgressBar = %P1HpBar
 @onready var p1_trail_bar: ProgressBar = %P1TrailBar
 @onready var p2_hp_bar: ProgressBar = %P2HpBar
@@ -28,6 +29,9 @@ const COMBO_FADE_DELAY_SEC: float = 0.85
 
 @onready var announce_label: Label = %AnnounceLabel
 @onready var announce_sub_label: Label = %AnnounceSubLabel
+@onready var rematch_box: HBoxContainer = %RematchBox
+@onready var rematch_btn: Button = %RematchButton
+@onready var match_title_btn: Button = %MatchTitleButton
 
 @onready var pause_button: Button = %PauseButton
 @onready var pause_layer: CanvasLayer = $PauseLayer
@@ -35,6 +39,7 @@ const COMBO_FADE_DELAY_SEC: float = 0.85
 @onready var restart_btn: Button = %RestartButton
 @onready var toggle_fps_btn: Button = %ToggleFpsButton
 @onready var toggle_ai_btn: Button = %ToggleAiButton
+@onready var pause_title_btn: Button = %PauseTitleButton
 
 var _p1_target_hp: float = 1000.0
 var _p2_target_hp: float = 1000.0
@@ -62,13 +67,17 @@ func _ready() -> void:
 	announce_label.modulate.a = 0.0
 	announce_sub_label.modulate.a = 0.0
 	announce_label.pivot_offset = announce_label.size * 0.5
+	rematch_box.visible = false
 	pause_layer.visible = false
 
+	rematch_btn.pressed.connect(_on_rematch_pressed)
+	match_title_btn.pressed.connect(_on_return_title_pressed)
 	pause_button.pressed.connect(_on_pause_pressed)
 	resume_btn.pressed.connect(_on_resume_pressed)
 	restart_btn.pressed.connect(_on_restart_pressed)
 	toggle_fps_btn.pressed.connect(_on_toggle_fps_pressed)
 	toggle_ai_btn.pressed.connect(_on_toggle_ai_pressed)
+	pause_title_btn.pressed.connect(_on_return_title_pressed)
 
 	if is_instance_valid(match_manager):
 		match_manager.health_changed.connect(_on_health_changed)
@@ -154,9 +163,24 @@ func _on_round_state_changed(
 	_last_round_state = state_name
 
 	match state_name:
+		"TITLE":
+			root_control.visible = false
+			rematch_box.visible = false
+			pause_layer.visible = false
+			_set_touch_visible(false)
+			if _announce_tween != null and _announce_tween.is_valid():
+				_announce_tween.kill()
+			announce_label.modulate.a = 0.0
+			announce_sub_label.modulate.a = 0.0
 		"READY":
+			root_control.visible = true
+			rematch_box.visible = false
+			_set_touch_visible(true)
 			_show_announcement("ROUND %d" % round_number, "GET READY", Color(1.0, 0.78, 0.24, 1.0), 0.95)
 		"FIGHT":
+			root_control.visible = true
+			rematch_box.visible = false
+			_set_touch_visible(true)
 			_show_announcement("FIGHT!", "", Color(1.0, 0.42, 0.16, 1.0), 0.72)
 		"KO":
 			var sub: String = "DRAW" if winner == -1 else ("PLAYER 1 WINS" if winner == 0 else "PLAYER 2 WINS")
@@ -166,7 +190,9 @@ func _on_round_state_changed(
 			_show_announcement("TIME OVER", sub, Color(1.0, 0.76, 0.26, 1.0), 1.9)
 		"MATCH_OVER":
 			var champion: String = "DRAW GAME" if winner == -1 else ("PLAYER 1 VICTORIOUS" if winner == 0 else "PLAYER 2 VICTORIOUS")
-			_show_announcement(champion, "REMATCH STARTING...", Color(1.0, 0.82, 0.26, 1.0), 2.5)
+			_set_touch_visible(false)
+			rematch_box.visible = true
+			_show_announcement(champion, "", Color(1.0, 0.82, 0.26, 1.0), 99.0)
 
 
 func _on_combo_updated(attacker_idx: int, hit_count: int) -> void:
@@ -263,6 +289,8 @@ func _init_pip_styles() -> void:
 
 
 func _on_pause_pressed() -> void:
+	if is_instance_valid(match_manager):
+		match_manager.play_ui_click()
 	get_tree().paused = true
 	pause_layer.visible = true
 	_refresh_toggle_labels()
@@ -271,19 +299,41 @@ func _on_pause_pressed() -> void:
 
 
 func _on_resume_pressed() -> void:
+	if is_instance_valid(match_manager):
+		match_manager.play_ui_click()
 	pause_layer.visible = false
 	get_tree().paused = false
 
 
 func _on_restart_pressed() -> void:
 	pause_layer.visible = false
+	rematch_box.visible = false
 	get_tree().paused = false
 	_last_round_state = ""
 	if is_instance_valid(match_manager):
 		match_manager.restart_match()
 
 
+func _on_rematch_pressed() -> void:
+	rematch_box.visible = false
+	_last_round_state = ""
+	if is_instance_valid(match_manager):
+		match_manager.restart_match()
+
+
+func _on_return_title_pressed() -> void:
+	pause_layer.visible = false
+	rematch_box.visible = false
+	get_tree().paused = false
+	_last_round_state = ""
+	if is_instance_valid(match_manager):
+		match_manager.play_ui_click()
+		match_manager.return_to_title()
+
+
 func _on_toggle_fps_pressed() -> void:
+	if is_instance_valid(match_manager):
+		match_manager.play_ui_click()
 	if is_instance_valid(debug_overlay):
 		debug_overlay.visible = not debug_overlay.visible
 	_refresh_toggle_labels()
@@ -293,6 +343,14 @@ func _on_toggle_ai_pressed() -> void:
 	if is_instance_valid(match_manager):
 		match_manager.set_ai_enabled(not match_manager.p2_ai_enabled)
 	_refresh_toggle_labels()
+
+
+func _set_touch_visible(vis: bool) -> void:
+	if not is_instance_valid(touch_controls):
+		return
+	touch_controls.visible = vis
+	if not vis and touch_controls.has_method("reset_touches"):
+		touch_controls.reset_touches()
 
 
 func _refresh_toggle_labels() -> void:

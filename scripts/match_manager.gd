@@ -1,8 +1,8 @@
 class_name MatchManager
 extends Node
 ## Orchestrates the 2.5D fighting match loop at a fixed 60 Hz physics tick.
-## Exposes clean signals and submission hooks so touch controls and HUD art
-## can plug in without modifying combat logic.
+## Exposes clean signals and submission hooks so touch controls, title screen,
+## audio, and HUD plug in without modifying combat logic.
 
 signal move_input(player_index: int, axis: float)
 signal attack_pressed(player_index: int, move_id: StringName)
@@ -12,6 +12,7 @@ signal round_state_changed(state_name: String, round_number: int, p1_rounds: int
 signal combo_updated(attacker_index: int, hit_count: int)
 
 enum MatchState {
+	TITLE,
 	PRE_ROUND,
 	FIGHTING,
 	ROUND_OVER,
@@ -23,17 +24,19 @@ const SPAWN_OFFSET_X: float = 1.95
 const ROUND_TIME_SEC: int = 99
 const ROUNDS_TO_WIN: int = 2
 const PRE_ROUND_FRAMES: int = 60
-const ROUND_OVER_FRAMES: int = 132
-const MATCH_OVER_FRAMES: int = 180
+const ROUND_OVER_FRAMES: int = 120
+const KO_HITSTOP_FRAMES: int = 8
+const KO_SHAKE_AMOUNT: float = 0.28
 const FIXED_DT: float = 1.0 / 60.0
 
 @export var player_1: FighterController
 @export var player_2: FighterController
 @export var camera_rig: Camera3D
 @export var hit_fx: HitFxManager
+@export var audio: AudioManager
 @export var p2_ai_enabled: bool = true
 
-var match_state: MatchState = MatchState.PRE_ROUND
+var match_state: MatchState = MatchState.TITLE
 var round_number: int = 1
 var p1_rounds: int = 0
 var p2_rounds: int = 0
@@ -57,10 +60,12 @@ func _ready() -> void:
 	_ensure_input_actions()
 	if is_instance_valid(player_1):
 		player_1.health_changed.connect(_on_p1_health_changed)
+		player_1.move_started.connect(_on_move_started)
 	if is_instance_valid(player_2):
 		player_2.health_changed.connect(_on_p2_health_changed)
+		player_2.move_started.connect(_on_move_started)
 	if is_instance_valid(player_1) and is_instance_valid(player_2):
-		_start_new_match()
+		return_to_title()
 
 
 func _physics_process(_delta: float) -> void:
@@ -68,7 +73,8 @@ func _physics_process(_delta: float) -> void:
 		return
 
 	# Always poll P1 keyboard input so buffered presses are never lost during hitstop.
-	_poll_keyboard_p1()
+	if match_state != MatchState.TITLE:
+		_poll_keyboard_p1()
 
 	if _hitstop_frames > 0:
 		_hitstop_frames -= 1
@@ -77,6 +83,11 @@ func _physics_process(_delta: float) -> void:
 	_state_frames += 1
 
 	match match_state:
+		MatchState.TITLE:
+			player_1.step_combat(ARENA_HALF_WIDTH)
+			player_2.step_combat(ARENA_HALF_WIDTH)
+			_update_facing()
+
 		MatchState.PRE_ROUND:
 			player_1.step_combat(ARENA_HALF_WIDTH)
 			player_2.step_combat(ARENA_HALF_WIDTH)
@@ -86,6 +97,8 @@ func _physics_process(_delta: float) -> void:
 				_state_frames = 0
 				player_1.set_controls_enabled(true)
 				player_2.set_controls_enabled(true)
+				if is_instance_valid(audio):
+					audio.play_fight()
 				_emit_round_state()
 
 		MatchState.FIGHTING:
@@ -125,11 +138,55 @@ func _physics_process(_delta: float) -> void:
 		MatchState.MATCH_OVER:
 			player_1.step_combat(ARENA_HALF_WIDTH)
 			player_2.step_combat(ARENA_HALF_WIDTH)
-			if _state_frames >= MATCH_OVER_FRAMES:
-				_start_new_match()
 
 
-# --- Clean external input hooks for Step 4 touch controls ---
+# --- Clean external input & flow hooks ---
+
+func start_match(ai_enabled: bool) -> void:
+	p2_ai_enabled = ai_enabled
+	_play_click()
+	_start_new_match()
+
+
+func return_to_title() -> void:
+	match_state = MatchState.TITLE
+	_state_frames = 0
+	_hitstop_frames = 0
+	_timer_accum = 0.0
+	round_number = 1
+	p1_rounds = 0
+	p2_rounds = 0
+	last_winner = -1
+	timer_sec = ROUND_TIME_SEC
+	_last_p1_combo_taken = 0
+	_last_p2_combo_taken = 0
+	_touch_p1_axis = 0.0
+	_touch_p1_crouch = false
+	_touch_p1_block = false
+	_ai.reset()
+	if is_instance_valid(player_1) and is_instance_valid(player_2):
+		player_1.set_controls_enabled(false)
+		player_2.set_controls_enabled(false)
+		player_1.reset_for_round(-SPAWN_OFFSET_X, 1.0)
+		player_2.reset_for_round(SPAWN_OFFSET_X, -1.0)
+	combo_updated.emit(0, 0)
+	combo_updated.emit(1, 0)
+	_emit_round_state()
+
+
+func restart_match() -> void:
+	_play_click()
+	_start_new_match()
+
+
+func set_ai_enabled(enabled: bool) -> void:
+	p2_ai_enabled = enabled
+	_play_click()
+	if not enabled and is_instance_valid(player_2):
+		player_2.set_move_input(0.0)
+		player_2.set_block_held(false)
+		player_2.set_crouch_held(false)
+
 
 func submit_move_input(player_idx: int, axis: float) -> void:
 	if player_idx == 0:
@@ -173,20 +230,14 @@ func submit_attack(player_idx: int, move_id: StringName) -> void:
 	attack_pressed.emit(player_idx, move_id)
 
 
-func restart_match() -> void:
-	_start_new_match()
-
-
-func set_ai_enabled(enabled: bool) -> void:
-	p2_ai_enabled = enabled
-	if not enabled and is_instance_valid(player_2):
-		player_2.set_move_input(0.0)
-		player_2.set_block_held(false)
-		player_2.set_crouch_held(false)
+func play_ui_click() -> void:
+	_play_click()
 
 
 func get_state_label() -> String:
 	match match_state:
+		MatchState.TITLE:
+			return "TITLE"
 		MatchState.PRE_ROUND:
 			return "READY"
 		MatchState.FIGHTING:
@@ -225,6 +276,8 @@ func _start_round() -> void:
 	player_2.reset_for_round(SPAWN_OFFSET_X, -1.0)
 	combo_updated.emit(0, 0)
 	combo_updated.emit(1, 0)
+	if is_instance_valid(audio):
+		audio.play_round_start()
 	_emit_round_state()
 
 
@@ -235,6 +288,7 @@ func _finish_round(winner: int) -> void:
 	player_1.set_controls_enabled(false)
 	player_2.set_controls_enabled(false)
 
+	var was_ko: bool = player_1.health <= 0 or player_2.health <= 0
 	if winner == 0:
 		p1_rounds += 1
 		player_1.set_victory()
@@ -245,6 +299,9 @@ func _finish_round(winner: int) -> void:
 		player_2.set_victory()
 		if player_1.health <= 0:
 			player_1.set_ko()
+
+	if was_ko and is_instance_valid(audio):
+		audio.play_ko()
 
 	_emit_round_state()
 
@@ -301,7 +358,7 @@ func _resolve_hitboxes() -> void:
 		var blocked_1: bool = player_2.receive_attack(move_1, player_1.facing)
 		player_1.move_connected = true
 		player_1.move_was_blocked = blocked_1
-		_apply_impact_juice(move_1, blocked_1, pt_1)
+		_apply_impact_juice(move_1, blocked_1, pt_1, player_2.health <= 0 and not blocked_1)
 
 	if p2_lands:
 		var move_2: MoveData = player_2.current_move
@@ -309,11 +366,10 @@ func _resolve_hitboxes() -> void:
 		var blocked_2: bool = player_1.receive_attack(move_2, player_2.facing)
 		player_2.move_connected = true
 		player_2.move_was_blocked = blocked_2
-		_apply_impact_juice(move_2, blocked_2, pt_2)
+		_apply_impact_juice(move_2, blocked_2, pt_2, player_1.health <= 0 and not blocked_2)
 
 
 func _sync_combo_signals() -> void:
-	# Combo count taken by player_2 is dealt by attacker_index 0 (P1), and vice versa.
 	if player_2.combo_count != _last_p2_combo_taken:
 		_last_p2_combo_taken = player_2.combo_count
 		combo_updated.emit(0, _last_p2_combo_taken)
@@ -322,13 +378,23 @@ func _sync_combo_signals() -> void:
 		combo_updated.emit(1, _last_p1_combo_taken)
 
 
-func _apply_impact_juice(move: MoveData, blocked: bool, impact_xy: Vector2) -> void:
-	var stop: int = maxi(1, move.hitstop_frames - (1 if blocked else 0))
+func _apply_impact_juice(move: MoveData, blocked: bool, impact_xy: Vector2, is_ko: bool) -> void:
+	var is_heavy: bool = move.damage >= 100
+	var stop: int = KO_HITSTOP_FRAMES if is_ko else maxi(1, move.hitstop_frames - (1 if blocked else 0))
 	_hitstop_frames = maxi(_hitstop_frames, stop)
+
 	if is_instance_valid(camera_rig) and camera_rig.has_method("add_shake"):
-		camera_rig.add_shake(move.camera_shake * (0.45 if blocked else 1.0))
+		var shake: float = KO_SHAKE_AMOUNT if is_ko else move.camera_shake * (0.45 if blocked else 1.0)
+		camera_rig.add_shake(shake)
+
 	if is_instance_valid(hit_fx):
-		hit_fx.spawn_impact(Vector3(impact_xy.x, impact_xy.y, 0.35), blocked)
+		hit_fx.spawn_impact(Vector3(impact_xy.x, impact_xy.y, 0.35), blocked, is_heavy, is_ko)
+
+	if is_instance_valid(audio):
+		if blocked:
+			audio.play_block()
+		else:
+			audio.play_hit(is_heavy or is_ko)
 
 
 func _poll_keyboard_p1() -> void:
@@ -367,6 +433,11 @@ func _get_fighter(player_idx: int) -> FighterController:
 	return null
 
 
+func _on_move_started(move: MoveData) -> void:
+	if is_instance_valid(audio):
+		audio.play_whoosh(move.damage >= 100)
+
+
 func _on_p1_health_changed(new_hp: int, max_hp: int) -> void:
 	health_changed.emit(0, new_hp, max_hp)
 
@@ -377,6 +448,11 @@ func _on_p2_health_changed(new_hp: int, max_hp: int) -> void:
 
 func _emit_round_state() -> void:
 	round_state_changed.emit(get_state_label(), round_number, p1_rounds, p2_rounds, timer_sec, last_winner)
+
+
+func _play_click() -> void:
+	if is_instance_valid(audio):
+		audio.play_ui_click()
 
 
 func _ensure_input_actions() -> void:

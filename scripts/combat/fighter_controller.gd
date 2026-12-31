@@ -5,8 +5,10 @@ extends Node3D
 ## frame data, and state transitions decoupled from rendering or Mixamo assets.
 
 signal health_changed(new_hp: int, max_hp: int)
+signal move_started(move: MoveData)
 
 const MAX_HP: int = 1000
+const HIT_FLASH_SEC: float = 3.0 / 60.0  # Crisp 3-frame impact flash at 60 Hz
 const GRAVITY: float = 24.0
 const JUMP_VELOCITY: float = 9.4
 const WALK_FORWARD_SPEED: float = 3.55
@@ -159,7 +161,7 @@ func receive_attack(move: MoveData, attacker_facing: float) -> bool:
 		velocity.x = attacker_facing * move.block_pushback_x
 		fsm.transition_to(FighterStateMachine.State.BLOCKSTUN, move.blockstun_frames, true)
 		if is_instance_valid(rig) and rig.has_method("trigger_flash"):
-			rig.trigger_flash(_block_flash_color, 0.06)
+			rig.trigger_flash(_block_flash_color, HIT_FLASH_SEC)
 	else:
 		combo_count += 1
 		health = maxi(0, health - move.damage)
@@ -174,7 +176,7 @@ func receive_attack(move: MoveData, attacker_facing: float) -> bool:
 		else:
 			fsm.transition_to(FighterStateMachine.State.HITSTUN, move.hitstun_frames, true)
 		if is_instance_valid(rig) and rig.has_method("trigger_flash"):
-			rig.trigger_flash(_hit_flash_color, 0.09)
+			rig.trigger_flash(_hit_flash_color, HIT_FLASH_SEC)
 
 	health_changed.emit(health, MAX_HP)
 	return blocked
@@ -284,6 +286,7 @@ func _start_move(move_id: StringName) -> void:
 	move_connected = false
 	move_was_blocked = false
 	fsm.transition_to(FighterStateMachine.state_for_move(move_id), move.total_frames(), true)
+	move_started.emit(move)
 
 
 func _integrate_physics(arena_half_width: float, ground_friction: float) -> void:

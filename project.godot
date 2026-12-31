@@ -12,7 +12,7 @@ config_version=5
 
 config/name="Kombat 2.5D"
 config/description="2.5D fighting game tuned for locked 60 FPS on Samsung Galaxy Tab S6 Lite (2000x1200 landscape, GL Compatibility)."
-config/version="0.4.0"
+config/version="1.0.0"
 run/main_scene="res://scenes/main.tscn"
 run/max_fps=60
 config/features=PackedStringArray("4.5", "GL Compatibility")
