@@ -424,10 +424,16 @@ func _integrate_physics(arena_half_width: float, ground_friction: float) -> void
 
 
 func _update_visual_pose() -> void:
-	if not is_instance_valid(rig) or not rig.has_method("apply_pose"):
+	if not is_instance_valid(rig):
 		return
 
 	var st: FighterStateMachine.State = fsm.current_state
+	if rig.has_method("is_using_external_glb") and rig.is_using_external_glb():
+		rig.play_state_clip(_clip_key_for_state(st), 0.10)
+		return
+
+	if not rig.has_method("apply_pose"):
+		return
 	if st == FighterStateMachine.State.IDLE:
 		rig.play_idle_anim()
 		return
@@ -643,3 +649,47 @@ func _update_visual_pose() -> void:
 				Vector3(0.08, 0, 0), Vector3(-0.14, 0, 0),
 				0.25
 			)
+
+
+func _clip_key_for_state(st: FighterStateMachine.State) -> StringName:
+	match st:
+		FighterStateMachine.State.IDLE:
+			return &"IDLE"
+		FighterStateMachine.State.WALK_FORWARD:
+			return &"WALK_FORWARD"
+		FighterStateMachine.State.WALK_BACK:
+			return &"WALK_BACK"
+		FighterStateMachine.State.DASH_FORWARD:
+			return &"DASH_FORWARD"
+		FighterStateMachine.State.DASH_BACK:
+			return &"DASH_BACK"
+		FighterStateMachine.State.CROUCH:
+			return &"CROUCH"
+		FighterStateMachine.State.JUMP:
+			return &"JUMP"
+		FighterStateMachine.State.LIGHT_PUNCH:
+			return &"LP"
+		FighterStateMachine.State.HEAVY_PUNCH:
+			return &"HP"
+		FighterStateMachine.State.LIGHT_KICK:
+			return &"LK"
+		FighterStateMachine.State.HEAVY_KICK:
+			return &"HK"
+		FighterStateMachine.State.SPECIAL_1:
+			return &"SP1"
+		FighterStateMachine.State.SPECIAL_2:
+			return &"SP2"
+		FighterStateMachine.State.SUPER_ATTACK:
+			return &"SUPER"
+		FighterStateMachine.State.BLOCK, FighterStateMachine.State.BLOCKSTUN:
+			return &"BLOCK"
+		FighterStateMachine.State.HITSTUN, FighterStateMachine.State.KNOCKDOWN:
+			return &"HITSTUN"
+		FighterStateMachine.State.FINISH_STUN:
+			return &"FINISH_STUN"
+		FighterStateMachine.State.KO:
+			return &"KO"
+		FighterStateMachine.State.VICTORY:
+			return &"VICTORY"
+		_:
+			return &"IDLE"

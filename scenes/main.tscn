@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main_script"]
 [ext_resource type="PackedScene" path="res://scenes/arena.tscn" id="2_arena_scene"]
@@ -8,11 +8,12 @@
 [ext_resource type="Script" path="res://scripts/combat/hit_fx_manager.gd" id="6_hit_fx"]
 [ext_resource type="Script" path="res://scripts/combat/projectile_manager.gd" id="7_proj_mgr"]
 [ext_resource type="Script" path="res://scripts/audio_manager.gd" id="8_audio_mgr"]
-[ext_resource type="Script" path="res://scripts/match_manager.gd" id="9_match_mgr"]
-[ext_resource type="PackedScene" path="res://ui/battle_hud.tscn" id="10_battle_hud"]
-[ext_resource type="PackedScene" path="res://ui/touch_controls.tscn" id="11_touch_controls"]
-[ext_resource type="PackedScene" path="res://ui/debug_overlay.tscn" id="12_debug_overlay"]
-[ext_resource type="PackedScene" path="res://ui/title_screen.tscn" id="13_title_screen"]
+[ext_resource type="Script" path="res://scripts/settings_manager.gd" id="9_settings_mgr"]
+[ext_resource type="Script" path="res://scripts/match_manager.gd" id="10_match_mgr"]
+[ext_resource type="PackedScene" path="res://ui/battle_hud.tscn" id="11_battle_hud"]
+[ext_resource type="PackedScene" path="res://ui/touch_controls.tscn" id="12_touch_controls"]
+[ext_resource type="PackedScene" path="res://ui/debug_overlay.tscn" id="13_debug_overlay"]
+[ext_resource type="PackedScene" path="res://ui/title_screen.tscn" id="14_title_screen"]
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1_main_script")
@@ -57,6 +58,9 @@ script = ExtResource("7_proj_mgr")
 [node name="AudioManager" type="Node" parent="."]
 script = ExtResource("8_audio_mgr")
 
+[node name="SettingsManager" type="Node" parent="."]
+script = ExtResource("9_settings_mgr")
+
 [node name="CameraRig" type="Camera3D" parent="." node_paths=PackedStringArray("fighter_a", "fighter_b")]
 position = Vector3(0, 1.75, 6.8)
 current = true
@@ -68,7 +72,7 @@ fighter_a = NodePath("../Fighters/Player1")
 fighter_b = NodePath("../Fighters/Player2")
 
 [node name="MatchManager" type="Node" parent="." node_paths=PackedStringArray("player_1", "player_2", "camera_rig", "hit_fx", "projectiles", "audio")]
-script = ExtResource("9_match_mgr")
+script = ExtResource("10_match_mgr")
 player_1 = NodePath("../Fighters/Player1")
 player_2 = NodePath("../Fighters/Player2")
 camera_rig = NodePath("../CameraRig")
@@ -76,15 +80,16 @@ hit_fx = NodePath("../HitFxManager")
 projectiles = NodePath("../ProjectileManager")
 audio = NodePath("../AudioManager")
 
-[node name="BattleHUD" parent="." node_paths=PackedStringArray("match_manager", "debug_overlay", "touch_controls") instance=ExtResource("10_battle_hud")]
+[node name="BattleHUD" parent="." node_paths=PackedStringArray("match_manager", "settings_manager", "debug_overlay", "touch_controls") instance=ExtResource("11_battle_hud")]
 match_manager = NodePath("../MatchManager")
+settings_manager = NodePath("../SettingsManager")
 debug_overlay = NodePath("../DebugOverlay")
 touch_controls = NodePath("../TouchControls")
 
-[node name="TouchControls" parent="." node_paths=PackedStringArray("match_manager") instance=ExtResource("11_touch_controls")]
+[node name="TouchControls" parent="." node_paths=PackedStringArray("match_manager") instance=ExtResource("12_touch_controls")]
 match_manager = NodePath("../MatchManager")
 
-[node name="DebugOverlay" parent="." instance=ExtResource("12_debug_overlay")]
+[node name="DebugOverlay" parent="." instance=ExtResource("13_debug_overlay")]
 
-[node name="TitleScreen" parent="." node_paths=PackedStringArray("match_manager") instance=ExtResource("13_title_screen")]
+[node name="TitleScreen" parent="." node_paths=PackedStringArray("match_manager") instance=ExtResource("14_title_screen")]
 match_manager = NodePath("../MatchManager")

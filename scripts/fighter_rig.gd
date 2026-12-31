@@ -9,10 +9,13 @@ extends Node3D
 @export var rim_color: Color = Color(0.35, 0.85, 1.0, 1.0)
 @export var idle_speed_scale: float = 1.0
 @export var idle_start_offset: float = 0.0
+@export_file("*.glb", "*.gltf") var model_glb_path: String = ""
 
 @onready var model_root: Node3D = $ModelRoot
 @onready var skeleton_proxy: Node3D = $ModelRoot.get_node_or_null("SkeletonProxy")
 @onready var animation_player: AnimationPlayer = $ModelRoot.get_node_or_null("AnimationPlayer")
+
+var animator: FighterAnimator = null
 
 # Cached joint references for snappy procedural combat poses (Mixamo-safe: null-checked).
 var pelvis: Node3D
@@ -58,15 +61,30 @@ const SECONDARY_PARTS: PackedStringArray = [
 
 
 func _ready() -> void:
-	_cache_joints()
-	_apply_fighter_palette()
-	play_idle_anim()
+	animator = FighterAnimator.new()
+	animator.name = "FighterAnimator"
+	add_child(animator)
+
+	var used_glb: bool = animator.setup(model_root, model_glb_path, skeleton_proxy)
+	if not used_glb:
+		_cache_joints()
+		_apply_fighter_palette()
+		play_idle_anim()
+
+
+func is_using_external_glb() -> bool:
+	return animator != null and animator.using_external_glb
+
+
+func play_state_clip(state_key: StringName, blend_sec: float = 0.12) -> void:
+	if animator != null and animator.using_external_glb:
+		animator.play_state(state_key, blend_sec)
 
 
 func _process(delta: float) -> void:
 	if _flash_timer > 0.0:
 		_flash_timer -= delta
-		if _flash_timer <= 0.0:
+		if _flash_timer <= 0.0 and _primary_mat != null and _secondary_mat != null:
 			_primary_mat.albedo_color = _base_primary_color
 			_primary_mat.emission_enabled = false
 			_secondary_mat.albedo_color = _base_secondary_color
@@ -88,6 +106,9 @@ func _cache_joints() -> void:
 
 
 func play_idle_anim() -> void:
+	if is_using_external_glb():
+		animator.play_state(&"IDLE", 0.14)
+		return
 	if animation_player != null and animation_player.has_animation("idle"):
 		if animation_player.current_animation != "idle" or not animation_player.is_playing():
 			animation_player.speed_scale = idle_speed_scale

@@ -604,20 +604,20 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="ModalPanel" type="PanelContainer" parent="PauseLayer/CenterContainer"]
-custom_minimum_size = Vector2(460, 0)
+custom_minimum_size = Vector2(520, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_modal")
 
 [node name="Margin" type="MarginContainer" parent="PauseLayer/CenterContainer/ModalPanel"]
 layout_mode = 2
 theme_override_constants/margin_left = 36
-theme_override_constants/margin_top = 32
+theme_override_constants/margin_top = 28
 theme_override_constants/margin_right = 36
-theme_override_constants/margin_bottom = 32
+theme_override_constants/margin_bottom = 28
 
 [node name="VBox" type="VBoxContainer" parent="PauseLayer/CenterContainer/ModalPanel/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 12
 
 [node name="Title" type="Label" parent="PauseLayer/CenterContainer/ModalPanel/Margin/VBox"]
 layout_mode = 2
@@ -628,7 +628,7 @@ horizontal_alignment = 1
 
 [node name="ResumeButton" type="Button" parent="PauseLayer/CenterContainer/ModalPanel/Margin/VBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 62)
+custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
 theme_override_styles/normal = SubResource("StyleBoxFlat_menu_btn")
@@ -638,7 +638,7 @@ text = "RESUME"
 
 [node name="RestartButton" type="Button" parent="PauseLayer/CenterContainer/ModalPanel/Margin/VBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 62)
+custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
 theme_override_styles/normal = SubResource("StyleBoxFlat_menu_btn")
@@ -646,21 +646,68 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_menu_btn_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_menu_btn_hover")
 text = "RESTART MATCH"
 
+[node name="SfxLabel" type="Label" parent="PauseLayer/CenterContainer/ModalPanel/Margin/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.94, 0.98, 0.92)
+theme_override_font_sizes/font_size = 20
+text = "SFX VOLUME: 85%"
+
+[node name="SfxSlider" type="HSlider" parent="PauseLayer/CenterContainer/ModalPanel/Margin/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+max_value = 1.0
+step = 0.05
+value = 0.85
+
+[node name="OpacityLabel" type="Label" parent="PauseLayer/CenterContainer/ModalPanel/Margin/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.94, 0.98, 0.92)
+theme_override_font_sizes/font_size = 20
+text = "TOUCH OPACITY: 85%"
+
+[node name="OpacitySlider" type="HSlider" parent="PauseLayer/CenterContainer/ModalPanel/Margin/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+min_value = 0.35
+max_value = 1.0
+step = 0.05
+value = 0.85
+
+[node name="ScaleLabel" type="Label" parent="PauseLayer/CenterContainer/ModalPanel/Margin/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.94, 0.98, 0.92)
+theme_override_font_sizes/font_size = 20
+text = "TOUCH SCALE: 100%"
+
+[node name="ScaleSlider" type="HSlider" parent="PauseLayer/CenterContainer/ModalPanel/Margin/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+min_value = 0.8
+max_value = 1.25
+step = 0.05
+value = 1.0
+
 [node name="ToggleFpsButton" type="Button" parent="PauseLayer/CenterContainer/ModalPanel/Margin/VBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 62)
+custom_minimum_size = Vector2(0, 54)
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 22
 theme_override_styles/normal = SubResource("StyleBoxFlat_menu_btn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_menu_btn_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_menu_btn_hover")
-text = "FPS OVERLAY: ON"
+text = "FPS OVERLAY: OFF"
 
 [node name="ToggleAiButton" type="Button" parent="PauseLayer/CenterContainer/ModalPanel/Margin/VBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 62)
+custom_minimum_size = Vector2(0, 54)
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 22
 theme_override_styles/normal = SubResource("StyleBoxFlat_menu_btn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_menu_btn_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_menu_btn_hover")
@@ -668,9 +715,9 @@ text = "CPU AI (P2): ON"
 
 [node name="PauseTitleButton" type="Button" parent="PauseLayer/CenterContainer/ModalPanel/Margin/VBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 62)
+custom_minimum_size = Vector2(0, 54)
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 22
 theme_override_styles/normal = SubResource("StyleBoxFlat_menu_btn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_menu_btn_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_menu_btn_hover")

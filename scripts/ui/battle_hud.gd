@@ -7,10 +7,12 @@ const TRAIL_DRAIN_SPEED: float = 480.0
 const COMBO_FADE_DELAY_SEC: float = 0.85
 
 @export var match_manager: MatchManager
+@export var settings_manager: SettingsManager
 @export var debug_overlay: CanvasLayer
 @export var touch_controls: CanvasLayer
 
 @onready var root_control: Control = $Root
+@onready var top_bar: Control = $Root/TopBar
 @onready var p1_hp_bar: ProgressBar = %P1HpBar
 @onready var p1_trail_bar: ProgressBar = %P1TrailBar
 @onready var p1_meter_bar: ProgressBar = %P1MeterBar
@@ -42,6 +44,12 @@ const COMBO_FADE_DELAY_SEC: float = 0.85
 @onready var toggle_fps_btn: Button = %ToggleFpsButton
 @onready var toggle_ai_btn: Button = %ToggleAiButton
 @onready var pause_title_btn: Button = %PauseTitleButton
+@onready var sfx_label: Label = %SfxLabel
+@onready var sfx_slider: HSlider = %SfxSlider
+@onready var opacity_label: Label = %OpacityLabel
+@onready var opacity_slider: HSlider = %OpacitySlider
+@onready var scale_label: Label = %ScaleLabel
+@onready var scale_slider: HSlider = %ScaleSlider
 
 var _p1_target_hp: float = 1000.0
 var _p2_target_hp: float = 1000.0
@@ -83,6 +91,13 @@ func _ready() -> void:
 	toggle_fps_btn.pressed.connect(_on_toggle_fps_pressed)
 	toggle_ai_btn.pressed.connect(_on_toggle_ai_pressed)
 	pause_title_btn.pressed.connect(_on_return_title_pressed)
+	sfx_slider.value_changed.connect(_on_sfx_slider_changed)
+	opacity_slider.value_changed.connect(_on_opacity_slider_changed)
+	scale_slider.value_changed.connect(_on_scale_slider_changed)
+
+	_apply_safe_area()
+	get_viewport().size_changed.connect(_apply_safe_area)
+	_sync_sliders_from_settings()
 
 	if is_instance_valid(match_manager):
 		match_manager.health_changed.connect(_on_health_changed)
@@ -321,11 +336,57 @@ func _init_pip_styles() -> void:
 	_meter_full_fill.bg_color = Color(1.0, 0.86, 0.26, 1.0)
 
 
+func open_pause_menu() -> void:
+	_on_pause_pressed()
+
+
+func close_pause_menu() -> void:
+	_on_resume_pressed()
+
+
+func _apply_safe_area() -> void:
+	var insets: Dictionary = SafeAreaUtil.get_canvas_insets(get_viewport())
+	top_bar.offset_left = 24.0 + float(insets["left"])
+	top_bar.offset_right = -(24.0 + float(insets["right"]))
+	top_bar.offset_top = 16.0 + float(insets["top"])
+	top_bar.offset_bottom = top_bar.offset_top + 126.0
+
+
+func _sync_sliders_from_settings() -> void:
+	if not is_instance_valid(settings_manager):
+		return
+	sfx_slider.set_value_no_signal(settings_manager.sfx_volume)
+	opacity_slider.set_value_no_signal(settings_manager.touch_opacity)
+	scale_slider.set_value_no_signal(settings_manager.touch_scale)
+	sfx_label.text = "SFX VOLUME: %d%%" % int(roundf(settings_manager.sfx_volume * 100.0))
+	opacity_label.text = "TOUCH OPACITY: %d%%" % int(roundf(settings_manager.touch_opacity * 100.0))
+	scale_label.text = "TOUCH SCALE: %d%%" % int(roundf(settings_manager.touch_scale * 100.0))
+
+
+func _on_sfx_slider_changed(val: float) -> void:
+	sfx_label.text = "SFX VOLUME: %d%%" % int(roundf(val * 100.0))
+	if is_instance_valid(settings_manager):
+		settings_manager.set_sfx_volume(val)
+
+
+func _on_opacity_slider_changed(val: float) -> void:
+	opacity_label.text = "TOUCH OPACITY: %d%%" % int(roundf(val * 100.0))
+	if is_instance_valid(settings_manager):
+		settings_manager.set_touch_opacity(val)
+
+
+func _on_scale_slider_changed(val: float) -> void:
+	scale_label.text = "TOUCH SCALE: %d%%" % int(roundf(val * 100.0))
+	if is_instance_valid(settings_manager):
+		settings_manager.set_touch_scale(val)
+
+
 func _on_pause_pressed() -> void:
 	if is_instance_valid(match_manager):
 		match_manager.play_ui_click()
 	get_tree().paused = true
 	pause_layer.visible = true
+	_sync_sliders_from_settings()
 	_refresh_toggle_labels()
 	if is_instance_valid(touch_controls) and touch_controls.has_method("reset_touches"):
 		touch_controls.reset_touches()
@@ -367,7 +428,9 @@ func _on_return_title_pressed() -> void:
 func _on_toggle_fps_pressed() -> void:
 	if is_instance_valid(match_manager):
 		match_manager.play_ui_click()
-	if is_instance_valid(debug_overlay):
+	if is_instance_valid(settings_manager):
+		settings_manager.set_show_fps(not settings_manager.show_fps)
+	elif is_instance_valid(debug_overlay):
 		debug_overlay.visible = not debug_overlay.visible
 	_refresh_toggle_labels()
 
