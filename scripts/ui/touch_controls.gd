@@ -1,15 +1,15 @@
 extends CanvasLayer
 ## Zero-latency multitouch fighting controls tuned for Galaxy Tab S6 Lite (2000x1200).
-## Tracks InputEventScreenTouch and InputEventScreenDrag independently by finger index
-## so holding BLOCK or rolling the D-pad while tapping attacks never drops inputs.
-## Sends all actions straight into MatchManager with zero combat logic inside UI.
+## Supports 8-way D-pad with double-tap dash, LP/HP/LK/HK diamond, BLOCK, SP1, SP2, and SUPER.
+## Tracks InputEventScreenTouch and InputEventScreenDrag independently by finger index.
 
 const DPAD_DEADZONE: float = 0.22
 const DPAD_HORIZONTAL_THRESHOLD: float = 0.36
 const DPAD_UP_THRESHOLD: float = -0.58
 const DPAD_DOWN_THRESHOLD: float = 0.42
 const DPAD_HIT_PAD: float = 44.0
-const BUTTON_HIT_PAD: float = 20.0
+const BUTTON_HIT_PAD: float = 18.0
+const DOUBLE_TAP_SEC: float = 0.27
 const FADE_OUT_SEC: float = 0.22
 
 @export var match_manager: MatchManager
@@ -27,20 +27,27 @@ const FADE_OUT_SEC: float = 0.22
 @onready var btn_lk: Panel = %BtnLK
 @onready var btn_hk: Panel = %BtnHK
 @onready var btn_block: Panel = %BtnBlock
+@onready var btn_sp1: Panel = %BtnSP1
+@onready var btn_sp2: Panel = %BtnSP2
+@onready var btn_super: Panel = %BtnSuper
 
 var _dpad_finger: int = -1
 var _dpad_last_axis: float = 0.0
 var _dpad_last_crouch: bool = false
 var _dpad_last_up: bool = false
 var _dpad_knob_rest: Vector2 = Vector2.ZERO
+var _last_tap_dir: int = 0
+var _last_tap_time: float = -10.0
 
-var _button_map: Dictionary = {}  # StringName -> Panel
-var _button_base_styles: Dictionary = {}  # StringName -> StyleBoxFlat
-var _button_pressed_styles: Dictionary = {}  # StringName -> StyleBoxFlat
-var _button_touches: Dictionary = {}  # int (finger index) -> StringName (action)
-var _button_press_tweens: Dictionary = {}  # StringName -> Tween
+var _button_map: Dictionary = {}
+var _button_base_styles: Dictionary = {}
+var _button_pressed_styles: Dictionary = {}
+var _button_touches: Dictionary = {}
+var _button_press_tweens: Dictionary = {}
 var _block_held_fingers: Array[int] = []
 
+var _super_ready: bool = false
+var _super_ready_style: StyleBoxFlat
 var _fade_tween: Tween = null
 var _hidden_for_keyboard: bool = false
 
@@ -51,10 +58,11 @@ const IND_ACTIVE_COLOR := Color(0.32, 0.88, 1.0, 0.95)
 func _ready() -> void:
 	_dpad_knob_rest = dpad_knob.position
 	_register_buttons()
+	if is_instance_valid(match_manager):
+		match_manager.super_meter_changed.connect(_on_super_meter_changed)
 
 
 func _input(event: InputEvent) -> void:
-	# Auto-fade touch controls during desktop keyboard play; restore on any touch/click.
 	if event is InputEventKey and event.pressed and not event.echo:
 		_set_keyboard_hidden(true)
 		return
@@ -81,6 +89,9 @@ func _register_buttons() -> void:
 		&"light_kick": btn_lk,
 		&"heavy_kick": btn_hk,
 		&"block": btn_block,
+		&"special_1": btn_sp1,
+		&"special_2": btn_sp2,
+		&"super_attack": btn_super,
 	}
 
 	for action in _button_map:
@@ -89,7 +100,7 @@ func _register_buttons() -> void:
 		var base_sb: StyleBoxFlat = (panel.get_theme_stylebox("panel") as StyleBoxFlat).duplicate()
 		var pressed_sb: StyleBoxFlat = base_sb.duplicate()
 		pressed_sb.bg_color = base_sb.border_color.darkened(0.45)
-		pressed_sb.bg_color.a = 0.82
+		pressed_sb.bg_color.a = 0.85
 		pressed_sb.border_color = base_sb.border_color.lightened(0.35)
 		pressed_sb.border_width_left = 4
 		pressed_sb.border_width_top = 4
@@ -99,15 +110,39 @@ func _register_buttons() -> void:
 		_button_pressed_styles[action] = pressed_sb
 		panel.add_theme_stylebox_override("panel", base_sb)
 
+	_super_ready_style = (_button_base_styles[&"super_attack"] as StyleBoxFlat).duplicate()
+	_super_ready_style.bg_color = Color(0.46, 0.30, 0.06, 0.82)
+	_super_ready_style.border_color = Color(1.0, 0.88, 0.32, 1.0)
+	_super_ready_style.border_width_left = 4
+	_super_ready_style.border_width_top = 4
+	_super_ready_style.border_width_right = 4
+	_super_ready_style.border_width_bottom = 4
+	_apply_super_visual(false)
+
+
+func _on_super_meter_changed(player_idx: int, current_meter: float, max_meter: float) -> void:
+	if player_idx != 0:
+		return
+	var ready: bool = current_meter + 0.01 >= max_meter
+	if ready != _super_ready:
+		_super_ready = ready
+		_apply_super_visual(ready)
+
+
+func _apply_super_visual(ready: bool) -> void:
+	btn_super.modulate.a = 1.0 if ready else 0.45
+	btn_super.add_theme_stylebox_override(
+		"panel",
+		_super_ready_style if ready else _button_base_styles[&"super_attack"]
+	)
+
 
 func _handle_touch_down(finger_idx: int, pos: Vector2) -> void:
-	# 1. Check virtual D-pad first if free.
 	if _dpad_finger == -1 and _point_in_dpad(pos):
 		_dpad_finger = finger_idx
-		_update_dpad(pos)
+		_update_dpad(pos, true)
 		return
 
-	# 2. Check attack / block diamond buttons (generous touch padding).
 	var action: StringName = _hit_test_button(pos)
 	if action != &"":
 		_button_touches[finger_idx] = action
@@ -122,7 +157,7 @@ func _handle_touch_down(finger_idx: int, pos: Vector2) -> void:
 
 func _handle_touch_drag(finger_idx: int, pos: Vector2) -> void:
 	if finger_idx == _dpad_finger:
-		_update_dpad(pos)
+		_update_dpad(pos, false)
 
 
 func _handle_touch_up(finger_idx: int) -> void:
@@ -135,8 +170,7 @@ func _handle_touch_up(finger_idx: int) -> void:
 		_button_touches.erase(finger_idx)
 		if action == &"block":
 			_block_held_fingers.erase(finger_idx)
-			var still_held: bool = not _block_held_fingers.is_empty()
-			if not still_held:
+			if _block_held_fingers.is_empty():
 				_press_button_visual(&"block", false)
 				_emit_block(false)
 		else:
@@ -149,7 +183,7 @@ func _point_in_dpad(pos: Vector2) -> bool:
 	return pos.distance_to(center) <= radius
 
 
-func _update_dpad(pos: Vector2) -> void:
+func _update_dpad(pos: Vector2, is_initial_press: bool) -> void:
 	var rect: Rect2 = dpad_base.get_global_rect()
 	var center: Vector2 = rect.get_center()
 	var max_radius: float = rect.size.x * 0.42
@@ -171,6 +205,17 @@ func _update_dpad(pos: Vector2) -> void:
 			axis = 1.0
 		crouch = norm.y > DPAD_DOWN_THRESHOLD
 		jump_now = norm.y < DPAD_UP_THRESHOLD
+
+	# Double-tap dash detection on fresh horizontal tap.
+	if is_initial_press and absf(axis) > 0.5 and is_instance_valid(match_manager):
+		var tap_dir: int = 1 if axis > 0.0 else -1
+		var now: float = Time.get_ticks_msec() * 0.001
+		if tap_dir == _last_tap_dir and (now - _last_tap_time) <= DOUBLE_TAP_SEC:
+			match_manager.submit_dash(0, float(tap_dir))
+			_last_tap_dir = 0
+		else:
+			_last_tap_dir = tap_dir
+			_last_tap_time = now
 
 	ind_left.color = IND_ACTIVE_COLOR if axis < 0.0 else IND_IDLE_COLOR
 	ind_right.color = IND_ACTIVE_COLOR if axis > 0.0 else IND_IDLE_COLOR
@@ -226,10 +271,13 @@ func _press_button_visual(action: StringName, pressed: bool) -> void:
 	if panel == null:
 		return
 
-	panel.add_theme_stylebox_override(
-		"panel",
-		_button_pressed_styles[action] if pressed else _button_base_styles[action]
-	)
+	if action == &"super_attack" and not pressed:
+		_apply_super_visual(_super_ready)
+	else:
+		panel.add_theme_stylebox_override(
+			"panel",
+			_button_pressed_styles[action] if pressed else _button_base_styles[action]
+		)
 
 	if _button_press_tweens.has(action):
 		var old_tw: Tween = _button_press_tweens[action]

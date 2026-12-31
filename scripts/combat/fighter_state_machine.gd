@@ -8,16 +8,22 @@ enum State {
 	IDLE,
 	WALK_FORWARD,
 	WALK_BACK,
+	DASH_FORWARD,
+	DASH_BACK,
 	CROUCH,
 	JUMP,
 	LIGHT_PUNCH,
 	HEAVY_PUNCH,
 	LIGHT_KICK,
 	HEAVY_KICK,
+	SPECIAL_1,
+	SPECIAL_2,
+	SUPER_ATTACK,
 	BLOCK,
 	HITSTUN,
 	BLOCKSTUN,
 	KNOCKDOWN,
+	FINISH_STUN,
 	KO,
 	VICTORY,
 }
@@ -52,7 +58,14 @@ func is_attack() -> bool:
 		State.HEAVY_PUNCH,
 		State.LIGHT_KICK,
 		State.HEAVY_KICK,
+		State.SPECIAL_1,
+		State.SPECIAL_2,
+		State.SUPER_ATTACK,
 	]
+
+
+func is_dash() -> bool:
+	return current_state in [State.DASH_FORWARD, State.DASH_BACK]
 
 
 func can_act() -> bool:
@@ -74,6 +87,7 @@ func is_locked() -> bool:
 		State.HITSTUN,
 		State.BLOCKSTUN,
 		State.KNOCKDOWN,
+		State.FINISH_STUN,
 		State.KO,
 		State.VICTORY,
 	]
@@ -89,6 +103,12 @@ static func state_for_move(move_id: StringName) -> State:
 			return State.LIGHT_KICK
 		&"heavy_kick":
 			return State.HEAVY_KICK
+		&"special_1":
+			return State.SPECIAL_1
+		&"special_2":
+			return State.SPECIAL_2
+		&"super_attack":
+			return State.SUPER_ATTACK
 		_:
 			return State.IDLE
 
@@ -101,6 +121,10 @@ static func get_state_name(state: State) -> String:
 			return "WALK_FWD"
 		State.WALK_BACK:
 			return "WALK_BACK"
+		State.DASH_FORWARD:
+			return "DASH_FWD"
+		State.DASH_BACK:
+			return "DASH_BACK"
 		State.CROUCH:
 			return "CROUCH"
 		State.JUMP:
@@ -113,6 +137,12 @@ static func get_state_name(state: State) -> String:
 			return "LIGHT_KICK"
 		State.HEAVY_KICK:
 			return "HEAVY_KICK"
+		State.SPECIAL_1:
+			return "SP1_FIREBALL"
+		State.SPECIAL_2:
+			return "SP2_STRIKE"
+		State.SUPER_ATTACK:
+			return "SUPER"
 		State.BLOCK:
 			return "BLOCK"
 		State.HITSTUN:
@@ -121,6 +151,8 @@ static func get_state_name(state: State) -> String:
 			return "BLOCKSTUN"
 		State.KNOCKDOWN:
 			return "KNOCKDOWN"
+		State.FINISH_STUN:
+			return "FINISH_STUN"
 		State.KO:
 			return "KO"
 		State.VICTORY:

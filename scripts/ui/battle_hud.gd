@@ -13,8 +13,10 @@ const COMBO_FADE_DELAY_SEC: float = 0.85
 @onready var root_control: Control = $Root
 @onready var p1_hp_bar: ProgressBar = %P1HpBar
 @onready var p1_trail_bar: ProgressBar = %P1TrailBar
+@onready var p1_meter_bar: ProgressBar = %P1MeterBar
 @onready var p2_hp_bar: ProgressBar = %P2HpBar
 @onready var p2_trail_bar: ProgressBar = %P2TrailBar
+@onready var p2_meter_bar: ProgressBar = %P2MeterBar
 
 @onready var p1_pip_1: Panel = %P1Pip1
 @onready var p1_pip_2: Panel = %P1Pip2
@@ -56,6 +58,9 @@ var _last_round_state: String = ""
 var _pip_off_style: StyleBoxFlat
 var _pip_p1_on_style: StyleBoxFlat
 var _pip_p2_on_style: StyleBoxFlat
+var _meter_p1_fill: StyleBoxFlat
+var _meter_p2_fill: StyleBoxFlat
+var _meter_full_fill: StyleBoxFlat
 
 
 func _ready() -> void:
@@ -81,6 +86,7 @@ func _ready() -> void:
 
 	if is_instance_valid(match_manager):
 		match_manager.health_changed.connect(_on_health_changed)
+		match_manager.super_meter_changed.connect(_on_super_meter_changed)
 		match_manager.round_state_changed.connect(_on_round_state_changed)
 		match_manager.combo_updated.connect(_on_combo_updated)
 		_refresh_toggle_labels()
@@ -146,6 +152,18 @@ func _on_health_changed(player_idx: int, current_hp: int, max_hp: int) -> void:
 		p2_hp_bar.value = hp
 
 
+func _on_super_meter_changed(player_idx: int, current_meter: float, max_meter: float) -> void:
+	var is_full: bool = current_meter + 0.01 >= max_meter
+	if player_idx == 0:
+		p1_meter_bar.max_value = max_meter
+		p1_meter_bar.value = current_meter
+		p1_meter_bar.add_theme_stylebox_override("fill", _meter_full_fill if is_full else _meter_p1_fill)
+	elif player_idx == 1:
+		p2_meter_bar.max_value = max_meter
+		p2_meter_bar.value = current_meter
+		p2_meter_bar.add_theme_stylebox_override("fill", _meter_full_fill if is_full else _meter_p2_fill)
+
+
 func _on_round_state_changed(
 	state_name: String,
 	round_number: int,
@@ -182,6 +200,8 @@ func _on_round_state_changed(
 			rematch_box.visible = false
 			_set_touch_visible(true)
 			_show_announcement("FIGHT!", "", Color(1.0, 0.42, 0.16, 1.0), 0.72)
+		"FINISH_HIM":
+			_show_announcement("FINISH HIM!", "LAND THE FINAL BLOW", Color(1.0, 0.22, 0.16, 1.0), 2.5)
 		"KO":
 			var sub: String = "DRAW" if winner == -1 else ("PLAYER 1 WINS" if winner == 0 else "PLAYER 2 WINS")
 			_show_announcement("K.O.", sub, Color(1.0, 0.26, 0.22, 1.0), 1.9)
@@ -286,6 +306,19 @@ func _init_pip_styles() -> void:
 	_pip_p2_on_style = _pip_off_style.duplicate()
 	_pip_p2_on_style.bg_color = Color(1.0, 0.56, 0.18, 1.0)
 	_pip_p2_on_style.border_color = Color(1.0, 0.92, 0.72, 1.0)
+
+	_meter_p1_fill = StyleBoxFlat.new()
+	_meter_p1_fill.bg_color = Color(0.28, 0.84, 1.0, 1.0)
+	_meter_p1_fill.corner_radius_top_left = 3
+	_meter_p1_fill.corner_radius_top_right = 3
+	_meter_p1_fill.corner_radius_bottom_right = 3
+	_meter_p1_fill.corner_radius_bottom_left = 3
+
+	_meter_p2_fill = _meter_p1_fill.duplicate()
+	_meter_p2_fill.bg_color = Color(1.0, 0.50, 0.18, 1.0)
+
+	_meter_full_fill = _meter_p1_fill.duplicate()
+	_meter_full_fill.bg_color = Color(1.0, 0.86, 0.26, 1.0)
 
 
 func _on_pause_pressed() -> void:

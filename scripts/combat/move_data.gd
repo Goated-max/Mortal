@@ -31,6 +31,11 @@ enum AttackHeight {
 @export var launch_y: float = 0.0
 @export var causes_knockdown: bool = false
 @export var camera_shake: float = 0.08
+@export var meter_gain_hit: float = 14.0
+@export var meter_gain_block: float = 8.0
+@export var meter_cost: float = 0.0
+@export var spawns_projectile: bool = false
+@export var projectile_speed: float = 9.5
 
 @export_group("Hitbox (Z = 0 Plane, +X = Forward)")
 @export var hitbox_offset: Vector2 = Vector2(0.85, 1.25)

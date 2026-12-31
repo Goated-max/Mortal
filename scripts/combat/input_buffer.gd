@@ -1,11 +1,21 @@
 class_name InputBuffer
 extends RefCounted
 ## Fixed-window fighting game input buffer (7 frames at 60 Hz).
-## Makes Light -> Heavy and Punch -> Kick cancels feel snappy and forgiving.
+## Makes Light -> Heavy -> Special -> Super cancels feel snappy and forgiving.
 
 @export var buffer_window_frames: int = 7
 
 var _entries: Array[Dictionary] = []
+
+const ALL_ATTACKS: Array[StringName] = [
+	&"light_punch",
+	&"heavy_punch",
+	&"light_kick",
+	&"heavy_kick",
+	&"special_1",
+	&"special_2",
+	&"super_attack",
+]
 
 
 func _init(window_frames: int = 7) -> void:
@@ -39,7 +49,7 @@ func consume_allowed(allowed: Array[StringName], current_frame: int) -> StringNa
 
 
 func consume_any_attack(current_frame: int) -> StringName:
-	return consume_allowed([&"light_punch", &"heavy_punch", &"light_kick", &"heavy_kick"], current_frame)
+	return consume_allowed(ALL_ATTACKS, current_frame)
 
 
 func consume_jump(current_frame: int) -> bool:

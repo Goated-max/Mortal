@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/touch_controls.gd" id="1_touch_script"]
 
@@ -85,6 +85,42 @@ corner_radius_top_left = 26
 corner_radius_top_right = 26
 corner_radius_bottom_right = 26
 corner_radius_bottom_left = 26
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sp1"]
+bg_color = Color(0.05, 0.16, 0.24, 0.62)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.32, 0.9, 1, 0.86)
+corner_radius_top_left = 22
+corner_radius_top_right = 22
+corner_radius_bottom_right = 22
+corner_radius_bottom_left = 22
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sp2"]
+bg_color = Color(0.2, 0.1, 0.24, 0.62)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.84, 0.48, 1, 0.86)
+corner_radius_top_left = 22
+corner_radius_top_right = 22
+corner_radius_bottom_right = 22
+corner_radius_bottom_left = 22
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_super"]
+bg_color = Color(0.16, 0.12, 0.05, 0.62)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.78, 0.26, 0.82)
+corner_radius_top_left = 22
+corner_radius_top_right = 22
+corner_radius_bottom_right = 22
+corner_radius_bottom_left = 22
 
 [node name="TouchControls" type="CanvasLayer"]
 layer = 6
@@ -176,21 +212,93 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -630.0
-offset_top = -470.0
-offset_right = -64.0
+offset_left = -636.0
+offset_top = -540.0
+offset_right = -56.0
 offset_bottom = -58.0
 grow_horizontal = 0
 grow_vertical = 0
 mouse_filter = 2
 
+[node name="BtnSP1" type="Panel" parent="Root/RightZone"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 14.0
+offset_top = 166.0
+offset_right = 136.0
+offset_bottom = 244.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_sp1")
+
+[node name="Label" type="Label" parent="Root/RightZone/BtnSP1"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.88, 0.98, 1, 0.96)
+theme_override_font_sizes/font_size = 24
+text = "SP1"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BtnSP2" type="Panel" parent="Root/RightZone"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 14.0
+offset_top = 258.0
+offset_right = 136.0
+offset_bottom = 336.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_sp2")
+
+[node name="Label" type="Label" parent="Root/RightZone/BtnSP2"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.96, 0.9, 1, 0.96)
+theme_override_font_sizes/font_size = 24
+text = "SP2"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BtnSuper" type="Panel" parent="Root/RightZone"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 14.0
+offset_top = 66.0
+offset_right = 156.0
+offset_bottom = 146.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_super")
+
+[node name="Label" type="Label" parent="Root/RightZone/BtnSuper"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.92, 0.62, 0.98)
+theme_override_font_sizes/font_size = 24
+text = "SUPER"
+horizontal_alignment = 1
+vertical_alignment = 1
+
 [node name="BtnHP" type="Panel" parent="Root/RightZone"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 292.0
-offset_top = 14.0
-offset_right = 424.0
-offset_bottom = 146.0
+offset_left = 298.0
+offset_top = 84.0
+offset_right = 430.0
+offset_bottom = 216.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_hp")
 
@@ -211,10 +319,10 @@ vertical_alignment = 1
 [node name="BtnLP" type="Panel" parent="Root/RightZone"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 160.0
-offset_top = 140.0
-offset_right = 292.0
-offset_bottom = 272.0
+offset_left = 166.0
+offset_top = 210.0
+offset_right = 298.0
+offset_bottom = 342.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_lp")
 
@@ -235,10 +343,10 @@ vertical_alignment = 1
 [node name="BtnHK" type="Panel" parent="Root/RightZone"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 422.0
-offset_top = 140.0
-offset_right = 554.0
-offset_bottom = 272.0
+offset_left = 428.0
+offset_top = 210.0
+offset_right = 560.0
+offset_bottom = 342.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_hk")
 
@@ -259,10 +367,10 @@ vertical_alignment = 1
 [node name="BtnLK" type="Panel" parent="Root/RightZone"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 292.0
-offset_top = 266.0
-offset_right = 424.0
-offset_bottom = 398.0
+offset_left = 298.0
+offset_top = 336.0
+offset_right = 430.0
+offset_bottom = 468.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_lk")
 
@@ -283,10 +391,10 @@ vertical_alignment = 1
 [node name="BtnBlock" type="Panel" parent="Root/RightZone"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 10.0
-offset_top = 278.0
+offset_left = 14.0
+offset_top = 354.0
 offset_right = 166.0
-offset_bottom = 394.0
+offset_bottom = 466.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_block")
 

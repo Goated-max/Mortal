@@ -19,6 +19,10 @@ var _sfx_block: AudioStreamWAV
 var _sfx_round: AudioStreamWAV
 var _sfx_fight: AudioStreamWAV
 var _sfx_ko: AudioStreamWAV
+var _sfx_dash: AudioStreamWAV
+var _sfx_fireball: AudioStreamWAV
+var _sfx_super: AudioStreamWAV
+var _sfx_finish_him: AudioStreamWAV
 var _sfx_ui_click: AudioStreamWAV
 
 
@@ -38,6 +42,10 @@ func _ready() -> void:
 	_sfx_round = _gen_gong(0.65, 196.0, 0.36)
 	_sfx_fight = _gen_fight_sting(0.32)
 	_sfx_ko = _gen_ko_boom(0.85)
+	_sfx_dash = _gen_whoosh(0.09, 0.34, 0.46)
+	_sfx_fireball = _gen_fireball(0.24)
+	_sfx_super = _gen_super_sting(0.45)
+	_sfx_finish_him = _gen_gong(0.95, 110.0, 0.48)
 	_sfx_ui_click = _gen_click(0.045)
 
 
@@ -63,6 +71,22 @@ func play_fight() -> void:
 
 func play_ko() -> void:
 	_play(_sfx_ko, 1.0, 1.0)
+
+
+func play_dash() -> void:
+	_play(_sfx_dash, -4.5, _rng.randf_range(0.95, 1.15))
+
+
+func play_fireball() -> void:
+	_play(_sfx_fireball, -1.5, _rng.randf_range(0.95, 1.08))
+
+
+func play_super() -> void:
+	_play(_sfx_super, 0.5, 1.0)
+
+
+func play_finish_him() -> void:
+	_play(_sfx_finish_him, 0.5, 1.0)
 
 
 func play_ui_click() -> void:
@@ -188,6 +212,38 @@ func _gen_ko_boom(duration: float) -> AudioStreamWAV:
 		var env: float = pow(1.0 - t, 1.55)
 		var noise: float = _rng.randf_range(-1.0, 1.0) * pow(1.0 - t, 6.0) * 0.42
 		var s: float = (sin(p_sub) * 0.72 + sin(p_bell) * 0.25 + noise) * env * 0.85
+		data.encode_s16(i * 2, int(clampf(s, -1.0, 1.0) * 32767.0))
+	return _make_wav(data)
+
+
+func _gen_fireball(duration: float) -> AudioStreamWAV:
+	var count: int = int(duration * SAMPLE_RATE)
+	var data := PackedByteArray()
+	data.resize(count * 2)
+	var phase: float = 0.0
+	for i in count:
+		var t: float = float(i) / float(maxi(count - 1, 1))
+		var freq: float = lerpf(620.0, 190.0, pow(t, 0.6))
+		phase += TAU * freq / float(SAMPLE_RATE)
+		var env: float = minf(t * 18.0, 1.0) * pow(1.0 - t, 1.7)
+		var s: float = (sin(phase) * 0.58 + _rng.randf_range(-1.0, 1.0) * 0.25) * env * 0.65
+		data.encode_s16(i * 2, int(clampf(s, -1.0, 1.0) * 32767.0))
+	return _make_wav(data)
+
+
+func _gen_super_sting(duration: float) -> AudioStreamWAV:
+	var count: int = int(duration * SAMPLE_RATE)
+	var data := PackedByteArray()
+	data.resize(count * 2)
+	var p1: float = 0.0
+	var p2: float = 0.0
+	for i in count:
+		var t: float = float(i) / float(maxi(count - 1, 1))
+		var f1: float = lerpf(130.0, 520.0, pow(t, 0.45))
+		p1 += TAU * f1 / float(SAMPLE_RATE)
+		p2 += TAU * (f1 * 1.5) / float(SAMPLE_RATE)
+		var env: float = minf(t * 24.0, 1.0) * pow(1.0 - t, 1.35)
+		var s: float = (sin(p1) * 0.6 + sin(p2) * 0.35 + _rng.randf_range(-1.0, 1.0) * 0.14) * env * 0.78
 		data.encode_s16(i * 2, int(clampf(s, -1.0, 1.0) * 32767.0))
 	return _make_wav(data)
 
